@@ -1,0 +1,2819 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>냥구의 쩡구어휘마스터 만들어주기 프로젝트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f8f9fa;
+      --bg-card: #ffffff;
+      --bg-box: #f1f3f4;
+      --bg-option: #f1f3f4;
+      --bg-option-hover: #e8eaed;
+      --primary: #1a73e8;
+      --primary-light: #e8f0fe;
+      --text-main: #202124;
+      --text-sub: #5f6368;
+      --border-light: #dadce0;
+      --success-bg: #e6f4ea;
+      --success-border: #34a853;
+      --success-text: #137333;
+      --error-bg: #fce8e6;
+      --error-border: #ea4335;
+      --error-text: #c5221f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 16px;
+    }
+
+    /* 모든 인터랙티브 버튼/카드 모바일 터치 최적화 */
+    button, .category-card, .option-btn, .dict-chip, .tappable-word {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+
+    /* 버튼 내부 자식 요소 클릭으로 인한 모바일 이벤트 씹힘 방지 */
+    .category-card *,
+    .option-btn *,
+    .home-nav-btn *,
+    .dict-toggle-btn *,
+    .dict-close-btn *,
+    .next-btn *,
+    .btn-secondary *,
+    .btn-primary * {
+      pointer-events: none;
+    }
+
+    .quiz-container {
+      width: 100%;
+      max-width: 760px;
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 32px 36px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+      border: 1px solid #eef0f2;
+      transition: transform 0.25s ease;
+    }
+
+    /* 상단 유틸리티 바 (미니 사전 버튼) */
+    .top-util-bar {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 4px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-left-utils {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .home-nav-btn {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid #dadce0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      min-height: 38px;
+    }
+
+    .home-nav-btn:active {
+      transform: scale(0.96);
+      background: #e8eaed;
+    }
+
+    .drag-tip-badge {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      background: #ffffff;
+      border: 1px solid #e4e6e9;
+      padding: 7px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dict-toggle-btn {
+      background: #ffffff;
+      color: #03c75a;
+      border: 1.5px solid #03c75a;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 2px 6px rgba(3, 199, 90, 0.12);
+      min-height: 38px;
+    }
+
+    .dict-toggle-btn:active {
+      transform: scale(0.96);
+      background: #03c75a;
+      color: #ffffff;
+    }
+
+    @media (hover: hover) {
+      .home-nav-btn:hover {
+        background: #f1f3f4;
+        border-color: #bdc1c6;
+      }
+      .dict-toggle-btn:hover {
+        background: #03c75a;
+        color: #ffffff;
+      }
+    }
+
+    /* 카테고리 선택 홈 화면 */
+    .home-screen {
+      animation: fadeIn 0.25s ease;
+    }
+
+    .home-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .home-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .home-title {
+      font-size: 1.62rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .home-desc {
+      font-size: 0.94rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .category-card {
+      background: #ffffff;
+      border: 2px solid #e8eaed;
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .category-card:active {
+      transform: scale(0.98);
+    }
+
+    .category-card.cat-meaning:active {
+      border-color: #0f9d58;
+      background: #f8fcf9;
+    }
+
+    .category-card.cat-blank:active {
+      border-color: var(--primary);
+      background: #fafcff;
+    }
+
+    .category-card.cat-mix:active {
+      border-color: #9333ea;
+      background: #fcf9ff;
+    }
+
+    @media (hover: hover) {
+      .category-card.cat-meaning:hover {
+        border-color: #0f9d58;
+        background: #f8fcf9;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(15, 157, 88, 0.12);
+      }
+
+      .category-card.cat-blank:hover {
+        border-color: var(--primary);
+        background: #fafcff;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(26, 115, 232, 0.12);
+      }
+
+      .category-card.cat-mix:hover {
+        border-color: #9333ea;
+        background: #fcf9ff;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(147, 51, 234, 0.14);
+      }
+    }
+
+    .cat-num-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+
+    .cat-meaning .cat-num-pill {
+      background: #e6f4ea;
+      color: #137333;
+    }
+
+    .cat-blank .cat-num-pill {
+      background: #e8f0fe;
+      color: #1a73e8;
+    }
+
+    .cat-mix .cat-num-pill {
+      background: #f3e8ff;
+      color: #7e22ce;
+    }
+
+    .cat-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .cat-preview-box {
+      background: var(--bg-box);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.8rem;
+      color: #3c4043;
+      line-height: 1.48;
+      margin: 10px 0 14px;
+    }
+
+    .cat-preview-underline {
+      text-decoration: underline;
+      text-decoration-color: #0f9d58;
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 3px;
+      font-weight: 700;
+      color: #137333;
+    }
+
+    .cat-preview-blank {
+      background: #ffffff;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+      color: var(--primary);
+      border: 1px solid #d2e3fc;
+    }
+
+    .cat-preview-mix {
+      font-weight: 700;
+      color: #7e22ce;
+    }
+
+    .cat-start-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding-top: 10px;
+      border-top: 1px solid #f1f3f4;
+    }
+
+    .cat-meaning .cat-start-row { color: #137333; }
+    .cat-blank .cat-start-row { color: #1a73e8; }
+    .cat-mix .cat-start-row { color: #7e22ce; }
+
+    /* 터치 가능한 영단어 토큰 스타일 */
+    .tappable-word {
+      display: inline;
+      border-radius: 6px;
+      padding: 1px 3px;
+      margin: 0 -1px;
+      transition: background-color 0.14s ease, color 0.14s ease;
+      border-bottom: 1.5px dotted rgba(26, 115, 232, 0.35);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tappable-word:active,
+    .tappable-word.word-tapped {
+      background-color: #d2e3fc;
+      color: #174ea6;
+    }
+
+    @media (hover: hover) {
+      .tappable-word:hover {
+        background-color: #e8f0fe;
+        color: #1a73e8;
+      }
+    }
+
+    /* 사이드바 열렸을 때 반투명 백드롭 */
+    .dict-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 33, 36, 0.32);
+      z-index: 9998;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .dict-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 우측 사전 사이드바 */
+    .dict-sidebar {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 370px;
+      max-width: 88vw;
+      height: 100vh;
+      height: 100dvh;
+      background: #ffffff;
+      box-shadow: -6px 0 28px rgba(0, 0, 0, 0.15);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      border-left: 1px solid #e8eaed;
+    }
+
+    .dict-sidebar.open {
+      right: 0;
+    }
+
+    .dict-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid #f1f3f4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafbfc;
+    }
+
+    .dict-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #202124;
+    }
+
+    .naver-n-badge {
+      background: #03c75a;
+      color: #ffffff;
+      font-weight: 900;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .dict-close-btn {
+      background: #f1f3f4;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.05rem;
+      color: #5f6368;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dict-close-btn:active {
+      background: #dadce0;
+      color: #202124;
+    }
+
+    .dict-search-wrap {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f1f3f4;
+      display: flex;
+      gap: 8px;
+    }
+
+    .dict-search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 14px;
+      border: 1.5px solid #dadce0;
+      border-radius: 999px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.18s;
+    }
+
+    .dict-search-input:focus {
+      border-color: #03c75a;
+    }
+
+    .dict-search-submit {
+      background: #03c75a;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 0 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      min-height: 40px;
+    }
+
+    .dict-body {
+      flex: 1;
+      padding: 18px 20px 28px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .dict-word-card {
+      background: #f8f9fa;
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid #eceff1;
+      margin-bottom: 16px;
+    }
+
+    .dict-target-word {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #202124;
+      margin-bottom: 4px;
+    }
+
+    .dict-phonetic {
+      font-size: 0.88rem;
+      color: #5f6368;
+      margin-bottom: 12px;
+    }
+
+    .dict-pos-tag {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #1a73e8;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .dict-kor-meaning {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #137333;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .dict-eng-def {
+      font-size: 0.85rem;
+      color: #5f6368;
+      line-height: 1.5;
+      border-top: 1px dashed #dadce0;
+      padding-top: 10px;
+    }
+
+    .naver-ext-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 13px 16px;
+      background: #03c75a;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border-radius: 14px;
+      box-shadow: 0 3px 10px rgba(3, 199, 90, 0.25);
+      transition: background 0.18s;
+    }
+
+    .naver-ext-btn:active {
+      background: #02b350;
+    }
+
+    .dict-history-wrap {
+      margin-top: 22px;
+    }
+
+    .dict-history-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #80868b;
+      margin-bottom: 8px;
+    }
+
+    .dict-history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dict-chip {
+      background: #f1f3f4;
+      color: #3c4043;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .dict-chip:active {
+      background: #dadce0;
+    }
+
+    /* 병맛 암기 비법 + 일러스트 카드 */
+    .mnemonic-card {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #fffdf2 0%, #fff7d6 100%);
+      border: 1.5px solid #ffd54f;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 3px 10px rgba(255, 193, 7, 0.12);
+    }
+
+    .mnemonic-illust {
+      width: 78px;
+      height: 78px;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #ffe082;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .mnemonic-content {
+      flex: 1;
+    }
+
+    .mnemonic-tag {
+      display: inline-block;
+      background: #ffca28;
+      color: #3e2723;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .mnemonic-pun {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #3e2723;
+      line-height: 1.45;
+      margin-bottom: 3px;
+    }
+
+    .mnemonic-sub {
+      font-size: 0.82rem;
+      color: #6d4c41;
+      line-height: 1.4;
+    }
+
+    /* 상단 헤더 & 프로그레스 바 */
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-title {
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-sub-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .mode-sub-badge.type-meaning {
+      background: #e6f4ea;
+      color: #137333;
+    }
+
+    .mode-sub-badge.type-blank {
+      background: #e8f0fe;
+      color: #1a73e8;
+    }
+
+    .score-pill {
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-box);
+      color: var(--text-sub);
+    }
+
+    .score-pill .o-cnt { color: var(--success-text); font-weight: 700; }
+    .score-pill .x-cnt { color: var(--error-text); font-weight: 700; }
+
+    .progress-pill {
+      background: var(--bg-box);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--bg-box);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* 문제 박스 */
+    .question-box {
+      background-color: var(--bg-box);
+      border-radius: 18px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+    }
+
+    .sentence-text {
+      font-size: 1.22rem;
+      line-height: 1.75;
+      color: var(--text-main);
+      font-weight: 500;
+      word-break: keep-all;
+    }
+
+    /* 빈칸 스타일 */
+    .blank-slot {
+      display: inline-block;
+      min-width: 108px;
+      padding: 2px 14px;
+      margin: 0 4px;
+      background-color: #ffffff;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text-sub);
+      letter-spacing: 1px;
+      vertical-align: baseline;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .blank-slot.answered-correct {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+      letter-spacing: 0;
+    }
+
+    .blank-slot.answered-wrong {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+      letter-spacing: 0;
+    }
+
+    /* 밑줄 단어 스타일 */
+    .underline-target {
+      display: inline-block;
+      font-weight: 800;
+      color: var(--primary);
+      background-color: #ffffff;
+      padding: 1px 10px;
+      margin: 0 2px;
+      border-radius: 8px;
+      text-decoration: underline;
+      text-decoration-color: var(--primary);
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .underline-target.answered-correct {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      text-decoration-color: var(--success-border);
+      border: 1px solid var(--success-border);
+    }
+
+    .underline-target.answered-wrong {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      text-decoration-color: var(--error-border);
+      border: 1px solid var(--error-border);
+    }
+
+    .box-divider {
+      height: 1px;
+      background-color: #dfe1e5;
+      margin: 18px 0 14px 0;
+    }
+
+    .vocab-hint-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-sub);
+    }
+
+    .hint-badge {
+      background-color: #ffffff;
+      color: var(--text-sub);
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid #e4e6e9;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .hint-items {
+      line-height: 1.65;
+      color: #4b5056;
+    }
+
+    /* 2x2 객관식 그리드 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background-color: var(--bg-option);
+      border: 2px solid transparent;
+      border-radius: 999px;
+      padding: 12px 18px;
+      text-align: left;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-main);
+      min-height: 56px;
+      width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.98);
+      background-color: var(--bg-option-hover);
+    }
+
+    @media (hover: hover) {
+      .option-btn:hover:not(:disabled) {
+        background-color: var(--bg-option-hover);
+        transform: translateY(-1px);
+      }
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .option-word {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .option-meaning {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* 정답 / 오답 상태 스타일 */
+    .option-btn.correct {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .option-btn.correct .option-letter {
+      background-color: var(--success-border);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .option-btn.wrong .option-letter {
+      background-color: var(--error-border);
+      color: #ffffff;
+    }
+
+    /* 해설 영역 (선택 후 표시) */
+    .explanation-box {
+      display: none;
+      background-color: #f8f9fa;
+      border: 1px solid #e8eaed;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      font-size: 0.93rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .explanation-box.show {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .exp-status {
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 0.96rem;
+    }
+
+    .exp-status.ok { color: var(--success-text); }
+    .exp-status.no { color: var(--error-text); }
+
+    /* 하단 푸터 */
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 12px;
+    }
+
+    .footer-guide {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+    }
+
+    .next-btn {
+      background-color: var(--primary-light);
+      color: #8ab4f8;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 24px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: not-allowed;
+      transition: transform 0.12s ease, background-color 0.2s ease;
+      flex-shrink: 0;
+      min-height: 46px;
+    }
+
+    .next-btn.ready {
+      background-color: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(26, 115, 232, 0.28);
+    }
+
+    .next-btn.ready:active {
+      transform: scale(0.97);
+      background-color: #1557b0;
+    }
+
+    /* 결과 화면 */
+    .result-screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .result-summary {
+      background-color: var(--bg-box);
+      border-radius: 18px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .result-score-big {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .result-stats {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .wrong-list-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .wrong-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 340px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 24px;
+      padding-right: 4px;
+    }
+
+    .wrong-item {
+      background: #ffffff;
+      border: 1px solid #e8eaed;
+      border-left: 4px solid var(--error-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.92rem;
+    }
+
+    .wrong-item-word {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .wrong-item-word span {
+      color: var(--primary);
+    }
+
+    .wrong-item-sent {
+      color: var(--text-main);
+      margin-bottom: 4px;
+      line-height: 1.55;
+    }
+
+    .wrong-item-trans {
+      color: var(--text-sub);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .wrong-item-meta {
+      font-size: 0.82rem;
+      color: var(--error-text);
+      background: #fff8f7;
+      padding: 6px 10px;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-box);
+      color: var(--text-main);
+      border: none;
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      min-height: 46px;
+      transition: transform 0.12s ease, background-color 0.18s;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+      background-color: #dadce0;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 24px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      min-height: 46px;
+      transition: transform 0.12s ease, background-color 0.18s;
+      box-shadow: 0 2px 6px rgba(26, 115, 232, 0.25);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      background-color: #1557b0;
+    }
+
+    .sub-footer {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: #80868b;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 720px) {
+      .category-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+        justify-content: flex-start;
+      }
+      .quiz-container {
+        padding: 22px 18px;
+        border-radius: 20px;
+      }
+      .question-box {
+        padding: 18px 18px;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+        gap: 11px;
+      }
+      .sentence-text {
+        font-size: 1.08rem;
+      }
+      .quiz-title {
+        font-size: 1.12rem;
+      }
+      .home-title {
+        font-size: 1.36rem;
+      }
+      .mnemonic-card {
+        flex-direction: column;
+        text-align: center;
+      }
+      .quiz-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .next-btn {
+        width: 100%;
+      }
+      .result-actions {
+        flex-direction: column;
+      }
+      .result-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 사이드바 열림 시 배경 백드롭 -->
+<div id="dictBackdrop" class="dict-backdrop"></div>
+
+<!-- 우측 영어사전 사이드바 -->
+<aside id="dictSidebar" class="dict-sidebar" aria-label="영어사전 사이드바">
+  <div class="dict-header">
+    <div class="dict-brand">
+      <span class="naver-n-badge">N</span>
+      <span>토익 미니 영어사전</span>
+    </div>
+    <button type="button" id="dictCloseBtn" class="dict-close-btn" title="닫기">✕</button>
+  </div>
+
+  <div class="dict-search-wrap">
+    <input type="text" id="dictSearchInput" class="dict-search-input" placeholder="모르는 영단어 입력..." autocomplete="off" autocorrect="off" autocapitalize="none" />
+    <button type="button" id="dictSearchSubmit" class="dict-search-submit">검색</button>
+  </div>
+
+  <div class="dict-body" id="dictBody">
+    <div style="text-align:center; color:#80868b; padding: 36px 12px; font-size:0.9rem; line-height:1.6;">
+      예문이나 힌트에 있는 영단어를<br>
+      <strong>손가락으로 톡 터치</strong>해 보세요!<br><br>
+      <span style="font-size:0.82rem;">터치한 단어를 자동 인식해 바로 사전이 열립니다.</span>
+    </div>
+  </div>
+</aside>
+
+<!-- 상단 유틸리티 바 -->
+<div class="top-util-bar">
+  <div class="top-left-utils">
+    <button type="button" id="homeNavBtn" class="home-nav-btn">
+      <span>←</span>
+      <span>카테고리 선택</span>
+    </button>
+    <div class="drag-tip-badge">
+      <span>👆</span>
+      <span>모르는 영단어를 <strong>터치</strong>하면 바로 사전 검색!</span>
+    </div>
+  </div>
+  <button type="button" id="dictToggleBtn" class="dict-toggle-btn">
+    <span>📖</span>
+    <span>영어사전 열기</span>
+  </button>
+</div>
+
+<div class="quiz-container">
+  <!-- 0. 카테고리 선택 화면 -->
+  <div id="homeScreen" class="home-screen">
+    <div class="home-header">
+      <span class="home-badge">TOEIC 650 핵심 어휘 마스터</span>
+      <h1 class="home-title">학습할 문제 유형을 선택하세요</h1>
+      <p class="home-desc">
+        모든 유형에서 <strong>4지선다 퀴즈 · 정오답 리포트 · 오답만 다시 풀기 · 비복원 로테이션</strong>과<br>
+        <strong>원터치 미니 영어사전 & 병맛 연상 암기 비법</strong>을 이용할 수 있습니다.
+      </p>
+    </div>
+
+    <div class="category-grid">
+      <!-- 카테고리 1번: 밑줄 친 단어 뜻 맞히기 -->
+      <button type="button" class="category-card cat-meaning" id="selectCat1Btn">
+        <div>
+          <span class="cat-num-pill">카테고리 1번 · 뜻 맞히기</span>
+          <h2 class="cat-title">예제 속 밑줄 친<br>단어 뜻 맞히기</h2>
+          <div class="cat-preview-box">
+            Please <span class="cat-preview-underline">attach</span> your resume.<br>
+            <span style="color:#5f6368; font-size:0.76rem;">→ A. 첨부하다 B. 분리하다</span>
+          </div>
+        </div>
+        <div class="cat-start-row">
+          <span>1번 풀기</span>
+          <span>→</span>
+        </div>
+      </button>
+
+      <!-- 카테고리 2번: 빈칸에 들어갈 적절한 단어 맞히기 -->
+      <button type="button" class="category-card cat-blank" id="selectCat2Btn">
+        <div>
+          <span class="cat-num-pill">카테고리 2번 · 빈칸 단어</span>
+          <h2 class="cat-title">예제 속 빈칸에<br>적절한 단어 맞히기</h2>
+          <div class="cat-preview-box">
+            Please <span class="cat-preview-blank">______</span> your resume.<br>
+            <span style="color:#5f6368; font-size:0.76rem;">→ A. attach B. detach</span>
+          </div>
+        </div>
+        <div class="cat-start-row">
+          <span>2번 풀기</span>
+          <span>→</span>
+        </div>
+      </button>
+
+      <!-- 카테고리 3번: 1번 + 2번 번갈아/섞어서 랜덤 출제 (단어 비겹침 보장) -->
+      <button type="button" class="category-card cat-mix" id="selectCat3Btn">
+        <div>
+          <span class="cat-num-pill">카테고리 3번 · 혼합 랜덤</span>
+          <h2 class="cat-title">1번 + 2번 섞어서<br>랜덤 출제 (비겹침)</h2>
+          <div class="cat-preview-box">
+            <span class="cat-preview-mix">밑줄 뜻 + 빈칸 단어</span> 교차 혼합!<br>
+            <span style="color:#5f6368; font-size:0.76rem;">→ 라운드 내 정답 단어 중복 없음</span>
+          </div>
+        </div>
+        <div class="cat-start-row">
+          <span>3번 풀기</span>
+          <span>→</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. 퀴즈 진행 화면 -->
+  <div id="quizScreen" style="display: none;">
+    <div class="header-top">
+      <h1 class="quiz-title" id="roundTitle">토익 650 필수 어휘 10선 퀴즈 (Round 1)</h1>
+      <div class="header-badges">
+        <span class="mode-sub-badge type-meaning" id="questionTypeBadge" style="display:none;">밑줄 뜻 맞히기</span>
+        <div class="score-pill">정답 <span class="o-cnt" id="liveCorrect">0</span> · 오답 <span class="x-cnt" id="liveWrong">0</span></div>
+        <div class="progress-pill" id="progressText">1 / 10</div>
+      </div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 10%;"></div>
+    </div>
+
+    <div class="question-box">
+      <div class="sentence-text" id="sentenceArea"></div>
+      <div class="box-divider"></div>
+      <div class="vocab-hint-row">
+        <span class="hint-badge">어휘 힌트</span>
+        <span class="hint-items" id="hintArea"></span>
+      </div>
+    </div>
+
+    <div class="options-grid" id="optionsGrid"></div>
+
+    <div class="explanation-box" id="explanationBox">
+      <div class="exp-status" id="expStatus"></div>
+      <div id="expDetail"></div>
+      <!-- 병맛 암기 비법 + 일러스트 카드 -->
+      <div class="mnemonic-card" id="mnemonicCard">
+        <div class="mnemonic-illust" id="mnemonicIllust"></div>
+        <div class="mnemonic-content">
+          <span class="mnemonic-tag">🤣 병맛 연상 암기 비법</span>
+          <div class="mnemonic-pun" id="mnemonicPun"></div>
+          <div class="mnemonic-sub" id="mnemonicSub"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-footer">
+      <span class="footer-guide" id="footerGuide">문맥에 가장 알맞은 보기를 선택하세요.</span>
+      <button type="button" class="next-btn" id="nextBtn" disabled>다음 문제 →</button>
+    </div>
+  </div>
+
+  <!-- 2. 라운드 결과 화면 -->
+  <div id="resultScreen" class="result-screen">
+    <div class="header-top">
+      <h1 class="quiz-title" id="resultRoundTitle">Round 1 학습 결과 리포트</h1>
+      <div class="progress-pill" id="poolStatusBadge">잔여 단어: 0개</div>
+    </div>
+
+    <div class="result-summary">
+      <div class="result-score-big" id="finalScoreBig">8 / 10 정답</div>
+      <div style="color: var(--text-sub); font-size: 0.92rem;" id="finalAccuracyText">정답률 80%</div>
+      <div class="result-stats">
+        <span style="color: var(--success-text);">정답: <strong id="finalCorrect">0</strong>개</span>
+        <span style="color: var(--error-text);">오답: <strong id="finalWrong">0</strong>개</span>
+      </div>
+    </div>
+
+    <div id="wrongSection">
+      <div class="wrong-list-title">오답표 (틀린 문제 복습 노트)</div>
+      <div class="wrong-list" id="wrongList"></div>
+    </div>
+
+    <div class="result-actions">
+      <button type="button" class="btn-secondary" id="backHomeFromResultBtn">카테고리 목록</button>
+      <button type="button" class="btn-secondary" id="retryWrongBtn" style="display: none;">오답만 다시 풀어보기</button>
+      <button type="button" class="btn-primary" id="nextRoundBtn">다시 로테이션 돌리는 문제 →</button>
+    </div>
+  </div>
+</div>
+
+<div class="sub-footer">
+  전체 <span id="totalDbCount">28</span>개 핵심 어휘 비복원 로테이션 출제 · 한 바퀴 완주 전까지 중복 출제되지 않습니다.
+</div>
+
+<script>
+  /**
+   * 커스텀 병맛 암기 SVG 일러스트 생성기
+   */
+  const MNEMONIC_SVGS = {
+    shrew: `<svg viewBox="0 0 80 80" width="68" height="68"><rect x="14" y="28" width="52" height="44" rx="10" fill="#90caf9"/><path d="M28 28 L40 40 L52 28" fill="#ffffff"/><ellipse cx="44" cy="48" rx="14" ry="10" fill="#8d6e63"/><circle cx="32" cy="44" r="5" fill="#a1887f"/><circle cx="38" cy="42" r="5" fill="#a1887f"/><path d="M22 49 L31 46 L31 52 Z" fill="#ffb74d"/><circle cx="33" cy="47" r="1.8" fill="#212121"/><path d="M58 48 Q68 40 65 55" stroke="#6d4c41" stroke-width="2.5" fill="none"/><text x="12" y="20" font-size="11" font-weight="bold" fill="#e65100">어, 땃쥐!</text></svg>`,
+    fly: `<svg viewBox="0 0 80 80" width="68" height="68"><rect x="18" y="34" width="44" height="28" rx="4" fill="#cfd8dc" stroke="#546e7a" stroke-width="2"/><rect x="22" y="38" width="36" height="20" fill="#e0f7fa"/><ellipse cx="40" cy="22" rx="9" ry="7" fill="#37474f"/><ellipse cx="30" cy="18" rx="8" ry="4" transform="rotate(-25 30 18)" fill="#b3e5fc" opacity="0.85"/><ellipse cx="50" cy="18" rx="8" ry="4" transform="rotate(25 50 18)" fill="#b3e5fc" opacity="0.85"/><circle cx="37" cy="21" r="2.2" fill="#ff5252"/><circle cx="43" cy="21" r="2.2" fill="#ff5252"/><text x="25" y="52" font-size="9" font-weight="bold" fill="#006064">규칙준수!</text></svg>`,
+    phone: `<svg viewBox="0 0 80 80" width="68" height="68"><rect x="14" y="26" width="34" height="26" rx="4" fill="#ffcc80" stroke="#ef6c00" stroke-width="2"/><path d="M14 26 L31 40 L48 26" stroke="#ef6c00" stroke-width="2" fill="none"/><rect x="44" y="18" width="22" height="38" rx="5" fill="#37474f"/><rect x="47" y="23" width="16" height="26" fill="#e1f5fe"/><text x="14" y="68" font-size="10" font-weight="bold" fill="#d84315">배송 연기~</text></svg>`,
+    bus: `<svg viewBox="0 0 80 80" width="68" height="68"><rect x="12" y="24" width="56" height="30" rx="7" fill="#ffd54f" stroke="#f57f17" stroke-width="2"/><rect x="18" y="29" width="12" height="10" rx="2" fill="#e1f5fe"/><rect x="34" y="29" width="12" height="10" rx="2" fill="#e1f5fe"/><rect x="50" y="29" width="12" height="10" rx="2" fill="#e1f5fe"/><circle cx="24" cy="56" r="6" fill="#263238"/><circle cx="56" cy="56" r="6" fill="#263238"/><circle cx="40" cy="14" r="8" fill="#ffca28" stroke="#ff6f00" stroke-width="1.5"/><text x="36" y="18" font-size="11" font-weight="bold" fill="#e65100">₩</text></svg>`,
+    pan: `<svg viewBox="0 0 80 80" width="68" height="68"><circle cx="34" cy="40" r="22" fill="#455a64" stroke="#263238" stroke-width="2"/><circle cx="34" cy="40" r="17" fill="#78909c"/><rect x="54" y="37" width="20" height="6" rx="3" fill="#263238"/><path d="M24 40 L44 40 M34 30 L34 50" stroke="#ffeb3b" stroke-width="2.5"/><text x="16" y="14" font-size="10" font-weight="bold" fill="#1565c0">판 더 키워!</text></svg>`,
+    crew: `<svg viewBox="0 0 80 80" width="68" height="68"><circle cx="26" cy="36" r="10" fill="#ffccbc"/><circle cx="54" cy="36" r="10" fill="#ffe0b2"/><circle cx="40" cy="30" r="12" fill="#fff9c4" stroke="#fbc02d" stroke-width="2"/><polygon points="40,10 42,16 48,16 43,20 45,26 40,22 35,26 37,20 32,16 38,16" fill="#ffca28"/><path d="M22 58 Q40 46 58 58" fill="#42a5f5"/><text x="18" y="72" font-size="10" font-weight="bold" fill="#e65100">핵심 크루!</text></svg>`,
+    badge: `<svg viewBox="0 0 80 80" width="68" height="68"><path d="M34 10 L40 24 L46 10" stroke="#1e88e5" stroke-width="4" fill="none"/><rect x="22" y="24" width="36" height="44" rx="6" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/><circle cx="40" cy="39" r="7" fill="#90caf9"/><rect x="29" y="51" width="22" height="4" rx="2" fill="#1976d2"/><rect x="32" y="58" width="16" height="3" rx="1.5" fill="#64b5f6"/></svg>`,
+    perm: `<svg viewBox="0 0 80 80" width="68" height="68"><circle cx="40" cy="44" r="16" fill="#ffe0b2"/><circle cx="26" cy="28" r="8" fill="#5d4037"/><circle cx="36" cy="23" r="9" fill="#5d4037"/><circle cx="47" cy="24" r="9" fill="#5d4037"/><circle cx="55" cy="30" r="8" fill="#5d4037"/><circle cx="35" cy="43" r="2" fill="#212121"/><circle cx="45" cy="43" r="2" fill="#212121"/><path d="M36 50 Q40 54 44 50" stroke="#d84315" stroke-width="2" fill="none"/><text x="16" y="74" font-size="10" font-weight="bold" fill="#4e342e">펌 완성 확인!</text></svg>`,
+    man: `<svg viewBox="0 0 80 80" width="68" height="68"><rect x="18" y="16" width="44" height="48" rx="6" fill="#ffffff" stroke="#e53935" stroke-width="2.5"/><rect x="18" y="16" width="44" height="12" fill="#e53935"/><text x="27" y="25" font-size="8" font-weight="bold" fill="#ffffff">DAILY MUST</text><circle cx="40" cy="43" r="7" fill="#ffcc80"/><path d="M28 60 Q40 50 52 60" fill="#1e88e5"/></svg>`,
+    travel: `<svg viewBox="0 0 80 80" width="68" height="68"><rect x="22" y="26" width="36" height="38" rx="6" fill="#ff7043"/><rect x="32" y="16" width="16" height="10" rx="3" stroke="#d84315" stroke-width="3" fill="none"/><line x1="30" y1="26" x2="30" y2="64" stroke="#ffe0b2" stroke-width="3"/><line x1="50" y1="26" x2="50" y2="64" stroke="#ffe0b2" stroke-width="3"/><text x="15" y="75" font-size="9" font-weight="bold" fill="#bf360c">여행 티 내러!</text></svg>`,
+    elevator: `<svg viewBox="0 0 80 80" width="68" height="68"><rect x="18" y="14" width="44" height="54" rx="4" fill="#eceff1" stroke="#455a64" stroke-width="2"/><line x1="40" y1="24" x2="40" y2="68" stroke="#78909c" stroke-width="2"/><polygon points="34,19 37,15 40,19" fill="#43a047"/><polygon points="42,15 45,19 48,15" fill="#e53935"/><circle cx="30" cy="44" r="6" fill="#81c784"/><text x="27" y="47" font-size="8" font-weight="bold" fill="#1b5e20">OK</text></svg>`,
+    elephant: `<svg viewBox="0 0 80 80" width="68" height="68"><ellipse cx="42" cy="42" rx="20" ry="16" fill="#90a4ae"/><circle cx="26" cy="38" r="11" fill="#90a4ae"/><path d="M16 40 Q10 52 20 54" stroke="#78909c" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="36" rx="6" ry="9" fill="#b0bec5"/><circle cx="23" cy="35" r="2" fill="#212121"/><path d="M54 22 C54 18 60 18 60 22 C60 18 66 18 66 22 C66 27 60 31 60 31 C60 31 54 27 54 22 Z" fill="#ff5252"/></svg>`,
+    voice: `<svg viewBox="0 0 80 80" width="68" height="68"><rect x="16" y="16" width="32" height="46" rx="4" fill="#ffffff" stroke="#1e88e5" stroke-width="2"/><line x1="22" y1="26" x2="42" y2="26" stroke="#90caf9" stroke-width="2"/><line x1="22" y1="34" x2="42" y2="34" stroke="#90caf9" stroke-width="2"/><text x="22" y="50" font-size="10" font-weight="bold" fill="#1565c0">$999</text><path d="M52 32 Q62 40 52 48" stroke="#ff7043" stroke-width="3" fill="none"/><path d="M58 26 Q72 40 58 54" stroke="#ff7043" stroke-width="3" fill="none"/></svg>`,
+    tent: `<svg viewBox="0 0 80 80" width="68" height="68"><polygon points="40,18 12,60 68,60" fill="#66bb6a" stroke="#2e7d32" stroke-width="2"/><polygon points="40,18 30,60 50,60" fill="#a5d6a7"/><text x="18" y="74" font-size="10" font-weight="bold" fill="#1b5e20">임시 텐트!</text></svg>`,
+    houses: `<svg viewBox="0 0 80 80" width="68" height="68"><polygon points="24,24 10,38 38,38" fill="#ef5350"/><rect x="14" y="38" width="20" height="22" fill="#ffcdd2"/><polygon points="56,24 42,38 70,38" fill="#42a5f5"/><rect x="46" y="38" width="20" height="22" fill="#bbdefb"/><path d="M35 48 L45 48" stroke="#ff9800" stroke-width="3"/></svg>`,
+    secret: `<svg viewBox="0 0 80 80" width="68" height="68"><rect x="20" y="18" width="40" height="46" rx="5" fill="#fff9c4" stroke="#fbc02d" stroke-width="2"/><rect x="26" y="34" width="28" height="14" rx="3" fill="#d32f2f"/><text x="29" y="44" font-size="8" font-weight="bold" fill="#ffffff">SECRET</text><circle cx="40" cy="26" r="4" fill="#5d4037"/></svg>`,
+    tooth: `<svg viewBox="0 0 80 80" width="68" height="68"><path d="M26 24 C26 16 36 16 40 22 C44 16 54 16 54 24 C54 36 50 58 45 58 C42 58 41 44 40 44 C39 44 38 58 35 58 C30 58 26 36 26 24 Z" fill="#ffffff" stroke="#42a5f5" stroke-width="2.5"/><path d="M35 28 L45 28 M40 23 L40 33" stroke="#00c853" stroke-width="2.5"/></svg>`,
+    gift: `<svg viewBox="0 0 80 80" width="68" height="68"><rect x="18" y="32" width="44" height="32" rx="4" fill="#ab47bc"/><rect x="15" y="24" width="50" height="10" rx="3" fill="#ce93d8"/><rect x="37" y="24" width="6" height="40" fill="#ffd54f"/><text x="16" y="17" font-size="10" font-weight="bold" fill="#6a1b9a">1000개 상품</text></svg>`,
+    glasses: `<svg viewBox="0 0 80 80" width="68" height="68"><circle cx="26" cy="40" r="13" fill="#e1f5fe" stroke="#263238" stroke-width="3"/><circle cx="54" cy="40" r="13" fill="#e1f5fe" stroke="#263238" stroke-width="3"/><line x1="39" y1="40" x2="41" y2="40" stroke="#263238" stroke-width="3"/><circle cx="26" cy="40" r="4" fill="#263238"/><circle cx="54" cy="40" r="4" fill="#263238"/><text x="18" y="68" font-size="10" font-weight="bold" fill="#0277bd">매의 눈 점검!</text></svg>`,
+    trophy: `<svg viewBox="0 0 80 80" width="68" height="68"><path d="M24 20 H56 V36 C56 46 48 52 40 52 C32 52 24 46 24 36 Z" fill="#ffca28" stroke="#f57f17" stroke-width="2"/><rect x="36" y="52" width="8" height="10" fill="#ffb300"/><rect x="28" y="62" width="24" height="6" rx="2" fill="#5d4037"/><text x="33" y="40" font-size="12" font-weight="bold" fill="#ffffff">100%</text></svg>`
+  };
+
+  /**
+   * TOEIC 650~기초 필수 어휘 DB
+   */
+  const TOEIC_VOCAB_DB = [
+    {
+      word: "attach",
+      meaning: "첨부하다, 붙이다",
+      before: "Please make sure to",
+      after: "your updated resume to the email application.",
+      hints: "make sure to: 반드시 ~하다 / updated: 최신의 / resume: 이력서",
+      translation: "이메일 지원서에 최신 이력서를 반드시 첨부해 주시기 바랍니다.",
+      distractors: ["detach", "postpone", "inspect"],
+      pun: "어, 땃쥐!(attach) 땃쥐가 내 옷에 찰싹 달라붙었네!",
+      punSub: "발음 [어태치] → '어, 땃쥐!'가 옷에 붙어(attach) 떨어지지 않는 모습을 떠올리세요!",
+      svgKey: "shrew"
+    },
+    {
+      word: "comply",
+      meaning: "(규칙·법규를) 준수하다",
+      before: "All employees must",
+      after: "with the new safety regulations before entering the lab.",
+      hints: "regulation: 규정, 규칙 / enter: 들어가다 / lab: 실험실",
+      translation: "모든 직원은 실험실에 들어가기 전에 새로운 안전 규정을 준수해야 한다.",
+      distractors: ["postpone", "confirm", "hesitate"],
+      pun: "컴(com)퓨터 앞 파리(fly)도 안전 규칙을 준수한다!",
+      punSub: "발음 [컴플라이] → 컴퓨터 위 파리(fly)마저 질서정연하게 규칙을 지키는 장면!",
+      svgKey: "fly"
+    },
+    {
+      word: "postpone",
+      meaning: "연기하다, 미루다",
+      before: "The marketing team decided to",
+      after: "the product launch until next month.",
+      hints: "decide to: ~하기로 결정하다 / product launch: 신제품 출시",
+      translation: "마케팅 팀은 신제품 출시를 다음 달까지 연기하기로 결정했다.",
+      distractors: ["expand", "achieve", "maintain"],
+      pun: "우편물(post)을 폰(pone)으로 보내려다 배송이 연기됐다!",
+      punSub: "발음 [포스트폰] → 택배 상자를 스마트폰에 쑤셔 넣으려다 일정이 다음 달로 미뤄짐!",
+      svgKey: "phone"
+    },
+    {
+      word: "reimbursement",
+      meaning: "환급, 비용 변제",
+      before: "Please submit your expense report by Friday to ensure timely",
+      after: ".",
+      hints: "expense report: 지출 보고서 / ensure: 보장하다 / timely: 시기적절한",
+      translation: "제때 비용을 환급받으려면 금요일까지 지출 보고서를 제출해 주세요.",
+      distractors: ["regulation", "itinerary", "instruction"],
+      pun: "다시(re) 임마! 버스(bus)비 낸 거 환급해 줘!",
+      punSub: "발음 [리임버스먼트] → 출장 때 낸 버스 요금을 영수증 내고 다시 돌려받는(환급) 상황!",
+      svgKey: "bus"
+    },
+    {
+      word: "expand",
+      meaning: "확장하다, 확대하다",
+      before: "The company plans to",
+      after: "its operations into several overseas markets next year.",
+      hints: "operation: 사업, 운영 / overseas market: 해외 시장",
+      translation: "그 회사는 내년에 여러 해외 시장으로 사업을 확장할 계획이다.",
+      distractors: ["restrict", "cancel", "decline"],
+      pun: "엑스(ex)자 긋고 판(pan) 더(d) 크게 확장하자!",
+      punSub: "발음 [익스팬드] → 작은 프라이팬 버리고 대왕 프라이팬으로 사업 판을 키우는 그림!",
+      svgKey: "pan"
+    },
+    {
+      word: "crucial",
+      meaning: "중대한, 결정적인",
+      before: "Customer feedback was",
+      after: "in improving the software interface.",
+      hints: "customer feedback: 고객 피드백 / improve: 개선하다",
+      translation: "고객 피드백은 소프트웨어 인터페이스를 개선하는 데 결정적이었다.",
+      distractors: ["reluctant", "vacant", "expired"],
+      pun: "우리 크루(cru)들이 결정적(cial) 한 방을 해냈다!",
+      punSub: "발음 [크루셜] → 프로젝트의 성패를 가르는 핵심 크루(team)의 결정적인 활약!",
+      svgKey: "crew"
+    },
+    {
+      word: "badge",
+      meaning: "출입증, 신분증, 명찰",
+      before: "All visitors must wear a security",
+      after: "while inside the building.",
+      hints: "visitor: 방문객 / security: 보안 / wear: 착용하다",
+      translation: "모든 방문객은 건물 안에 있는 동안 보안 출입증을 착용해야 한다.",
+      distractors: ["receipt", "brochure", "invoice"],
+      pun: "가슴에 달린 배지(badge) 없으면 건물 출입 불가!",
+      punSub: "발음 [배지] → 우리가 아는 그 '배지'가 토익에서는 회사 사원증·보안 출입증 뜻으로 출제!",
+      svgKey: "badge"
+    },
+    {
+      word: "confirm",
+      meaning: "확인하다, 확정하다",
+      before: "The manager asked us to",
+      after: "the meeting time with all clients before noon.",
+      hints: "client: 고객 / before noon: 정오 전에",
+      translation: "매니저는 정오 전에 모든 고객과 회의 시간을 확인해 달라고 요청했다.",
+      distractors: ["postpone", "neglect", "interrupt"],
+      pun: "미용실에서 펌(firm) 잘 나왔는지 거울로 확인하다!",
+      punSub: "발음 [컨펌] → 파마(펌) 머리가 제대로 말렸는지 꼼꼼하게 확인하고 확정 짓는 모습!",
+      svgKey: "perm"
+    },
+    {
+      word: "mandatory",
+      meaning: "의무적인, 필수의",
+      before: "Attendance at tomorrow's cybersecurity training session is",
+      after: "for all staff.",
+      hints: "attendance: 참석 / cybersecurity: 사이버 보안 / training session: 교육 세션",
+      translation: "내일 사이버 보안 교육 세션 참석은 모든 직원에게 의무 사항이다.",
+      distractors: ["optional", "temporary", "fragile"],
+      pun: "맨(man)날 데이(day)마다 출석하는 건 의무(mandatory)다!",
+      punSub: "발음 [맨더토리] → 빼먹으면 큰일 나는 매일의 필수 의무 교육!",
+      svgKey: "man"
+    },
+    {
+      word: "itinerary",
+      meaning: "여행 일정표",
+      before: "The travel agency emailed the detailed",
+      after: "for Mr. Kim's business trip to Tokyo.",
+      hints: "travel agency: 여행사 / detailed: 상세한 / business trip: 출장",
+      translation: "여행사는 김 씨의 도쿄 출장을 위한 상세 여행 일정표를 이메일로 보냈다.",
+      distractors: ["inventory", "warranty", "colleague"],
+      pun: "아이(i) 해외여행 티(ti) 내러 가는 여행 일정표!",
+      punSub: "발음 [아이티너러리] → 캐리어 끌고 공항 가면서 여행 일정표 자랑하는 모습!",
+      svgKey: "travel"
+    },
+    {
+      word: "eligible",
+      meaning: "자격이 있는, 적격의",
+      before: "Full-time employees who have worked for over a year are",
+      after: "for paid leave.",
+      hints: "full-time employee: 정규직 직원 / paid leave: 유급 휴가",
+      translation: "1년 이상 근무한 정규직 직원은 유급 휴가를 받을 자격이 있다.",
+      distractors: ["crowded", "hesitant", "manual"],
+      pun: "엘리(eli)베이터를 탈 자격(gible)이 있는 VIP 직원!",
+      punSub: "발음 [엘리저블] → 1년 이상 근속해야만 VIP 엘리베이터 탑승 자격이 생깁니다!",
+      svgKey: "elevator"
+    },
+    {
+      word: "accommodate",
+      meaning: "수용하다, (요구를) 들어주다",
+      before: "The conference hall can",
+      after: "up to 300 guests comfortably.",
+      hints: "conference hall: 회의장 / up to: 최대 ~까지 / comfortably: 편안하게",
+      translation: "그 회의장은 최대 300명의 손님을 편안하게 수용할 수 있다.",
+      distractors: ["hesitate", "prohibit", "detach"],
+      pun: "어, 코(co)끼리 모(mo)시고 데이트(date)해도 다 수용하는 초대형 홀!",
+      punSub: "발음 [어코모데이트] → 덩치 큰 코끼리 커플까지 넉넉하게 수용하는 넓은 공간!",
+      svgKey: "elephant"
+    },
+    {
+      word: "invoice",
+      meaning: "송장, 청구서",
+      before: "Please verify the total amount on the",
+      after: "before processing the payment.",
+      hints: "verify: 확인하다 / total amount: 총액 / process the payment: 결제를 처리하다",
+      translation: "결제를 처리하기 전에 청구서의 총액을 확인해 주세요.",
+      distractors: ["brochure", "beverage", "commute"],
+      pun: "안(in)에서 목소리(voice)로 돈 내라고 읽어주는 청구서!",
+      punSub: "발음 [인보이스] → 청구서 종이를 열자마자 '999달러 결제하세요~' 음성이 나오는 장면!",
+      svgKey: "voice"
+    },
+    {
+      word: "tentative",
+      meaning: "임시의, 잠정적인",
+      before: "We have set a",
+      after: "date for the workshop, pending final approval.",
+      hints: "pending: ~을 기다리는 동안 / final approval: 최종 승인",
+      translation: "최종 승인을 기다리며 워크숍의 잠정적인 날짜를 잡아 두었습니다.",
+      distractors: ["permanent", "annual", "generous"],
+      pun: "텐트(tent) 치고 자는 건 어디까지나 임시(tentative) 거처!",
+      punSub: "발음 [텐터티브] → 텐트는 잠깐 머무는 임시 숙소니까 '임시의, 잠정적인'!",
+      svgKey: "tent"
+    },
+    {
+      word: "adjacent",
+      meaning: "인접한, 가까운",
+      before: "The new cafeteria is located",
+      after: "to the main research building.",
+      hints: "located: 위치한 / main research building: 본관 연구동",
+      translation: "새 구내식당은 본관 연구동 바로 옆에 위치해 있다.",
+      distractors: ["expensive", "punctual", "valid"],
+      pun: "어, 제이슨(Jason) 집 바로 옆에 인접한 우리 집!",
+      punSub: "발음 [어제이슨트] → 담벼락 하나 사이에 두고 제이슨네와 바로 붙어(인접해) 있음!",
+      svgKey: "houses"
+    },
+    {
+      word: "confidential",
+      meaning: "기밀의, 비밀의",
+      before: "Employees are strictly prohibited from sharing",
+      after: "client data.",
+      hints: "strictly: 엄격히 / prohibit A from ~ing: A가 ~하는 것을 금지하다",
+      translation: "직원들은 기밀 고객 데이터를 공유하는 것이 엄격히 금지되어 있다.",
+      distractors: ["convenient", "abundant", "spacious"],
+      pun: "유출되면 덴(den)져러스(위험)한 1급 기밀 문서!",
+      punSub: "발음 [컨피덴셜] → SECRET 도장이 쾅 찍힌 절대 유출 금지 기밀 서류!",
+      svgKey: "secret"
+    },
+    {
+      word: "implement",
+      meaning: "시행하다, 실행하다",
+      before: "The board decided to",
+      after: "a flexible work schedule starting next quarter.",
+      hints: "board: 이사회 / flexible work schedule: 유연 근무제 / next quarter: 다음 분기",
+      translation: "이사회는 다음 분기부터 유연 근무제를 시행하기로 결정했다.",
+      distractors: ["postpone", "withdraw", "complain"],
+      pun: "치과에서 임플란트(implement) 시술을 본격 시행하다!",
+      punSub: "발음 [임플리먼트] → 계획만 세우던 임플란트(새 제도)를 드디어 실행에 옮기는 순간!",
+      svgKey: "tooth"
+    },
+    {
+      word: "merchandise",
+      meaning: "상품, 물품",
+      before: "All seasonal",
+      after: "will be discounted by 30 percent this weekend.",
+      hints: "seasonal: 계절의 / discount: 할인하다",
+      translation: "모든 계절 상품은 이번 주말에 30% 할인될 예정이다.",
+      distractors: ["applicant", "headquarters", "signature"],
+      pun: "뭐(mer) 천(chan) 가지 상품이 다(dise) 있는 백화점!",
+      punSub: "발음 [머천다이스] → 없는 게 없이 천 가지 물품·상품이 가득 쌓여 있는 매장!",
+      svgKey: "gift"
+    },
+    {
+      word: "inspect",
+      meaning: "점검하다, 검사하다",
+      before: "Technicians will",
+      after: "the air conditioning system tomorrow morning.",
+      hints: "technician: 기술자 / air conditioning system: 냉난방 시스템",
+      translation: "기술자들이 내일 아침 냉난방 시스템을 점검할 예정이다.",
+      distractors: ["attend", "donate", "resign"],
+      pun: "안(in)경(spectacles) 쓰고 구석구석 꼼꼼히 점검하다!",
+      punSub: "발음 [인스펙트] → 어근 spect(보다) + 안경 쓰고 매의 눈으로 불량품을 검사하는 모습!",
+      svgKey: "glasses"
+    },
+    {
+      word: "warranty",
+      meaning: "보증, 보증서",
+      before: "This laptop comes with a two-year",
+      after: "covering parts and labor.",
+      hints: "come with: ~이 딸려 나오다 / cover: 보장하다 / parts and labor: 부품 및 공임",
+      translation: "이 노트북은 부품과 수리비를 보장하는 2년 보증서가 포함되어 있다.",
+      distractors: ["itinerary", "reception", "colleague"],
+      pun: "투자의 귀재 워런(Warren) 버핏이 직접 품질 보증서를 써줬다!",
+      punSub: "발음 [워런티] → 워런 버핏이 100% 품질을 보증해 주는 든든한 보증서!",
+      svgKey: "trophy"
+    },
+    {
+      word: "accomplish",
+      meaning: "성취하다, 완수하다",
+      before: "The engineering team worked overtime to",
+      after: "the project ahead of schedule.",
+      hints: "work overtime: 초과 근무하다 / ahead of schedule: 예정보다 일찍",
+      translation: "엔지니어링 팀은 예정보다 일찍 프로젝트를 완수하기 위해 초과 근무를 했다.",
+      distractors: ["hesitate", "interrupt", "abandon"],
+      pun: "어, 컴(com)퓨터로 밤새 일해서 목표를 100% 성취했다!",
+      punSub: "발음 [어컴플리시] → 야근 끝에 트로피를 번쩍 들어 올리며 프로젝트를 완수한 모습!",
+      svgKey: "trophy"
+    },
+    {
+      word: "substantial",
+      meaning: "상당한, 실질적인",
+      before: "We have seen a",
+      after: "increase in online orders since launching the mobile app.",
+      hints: "increase: 증가 / launch: 출시하다",
+      translation: "모바일 앱을 출시한 이후 온라인 주문에서 상당한 증가를 보았다.",
+      distractors: ["fragile", "reluctant", "expired"],
+      pun: "서브(sub) 메뉴만 시켰는데 양이 상당히(substantial) 많네!",
+      punSub: "발음 [서브스탠셜] → 사이드 메뉴인데도 메인 요리만큼 실질적이고 상당한 양!",
+      svgKey: "pan"
+    },
+    {
+      word: "streamline",
+      meaning: "간소화하다, 능률화하다",
+      before: "The new automated system will",
+      after: "our billing process and reduce errors.",
+      hints: "automated: 자동화된 / billing process: 청구 절차 / reduce: 줄이다",
+      translation: "새로운 자동화 시스템은 우리의 청구 절차를 간소화하고 오류를 줄일 것이다.",
+      distractors: ["complicate", "delay", "obstruct"],
+      pun: "시냇물(stream)이 일직선(line)으로 막힘없이 쭉 흐르듯 업무 간소화!",
+      punSub: "발음 [스트림라인] → 유선형(streamline)처럼 걸리는 것 없이 업무 절차를 매끄럽게 간소화!",
+      svgKey: "bus"
+    },
+    {
+      word: "collaborate",
+      meaning: "협력하다, 공동 작업하다",
+      before: "Our design team will",
+      after: "with an outside agency on the upcoming campaign.",
+      hints: "outside agency: 외부 대행사 / upcoming: 다가오는",
+      translation: "우리 디자인 팀은 다가오는 캠페인에서 외부 대행사와 협력할 것이다.",
+      distractors: ["compete", "interfere", "separate"],
+      pun: "유명 브랜드랑 콜라보(collaborate)해서 같이 협력 작업하자!",
+      punSub: "발음 [컬래버레이트] → 우리가 흔히 쓰는 '콜라보'의 원래 영단어가 바로 collaborate!",
+      svgKey: "crew"
+    },
+    {
+      word: "relocate",
+      meaning: "이전하다, 이동하다",
+      before: "The corporation plans to",
+      after: "its main branch to a larger facility downtown.",
+      hints: "corporation: 기업 / main branch: 본점 / facility: 시설",
+      translation: "그 기업은 본점을 시내의 더 큰 시설로 이전할 계획이다.",
+      distractors: ["demolish", "abandon", "remain"],
+      pun: "다시(re) 좋은 위치(locate)로 회사를 이전하다!",
+      punSub: "발음 [릴로케이트] → re(다시) + locate(위치시키다) = 더 넓은 곳으로 이사(이전)가다!",
+      svgKey: "houses"
+    },
+    {
+      word: "compensate",
+      meaning: "보상하다, 배상하다",
+      before: "The airline provided meal vouchers to",
+      after: "passengers for the flight delay.",
+      hints: "voucher: 상품권, 쿠폰 / flight delay: 항공편 지연",
+      translation: "항공사는 항공편 지연에 대해 승객들에게 보상하기 위해 식사 쿠폰을 제공했다.",
+      distractors: ["penalize", "charge", "neglect"],
+      pun: "컴(com)플레인 건 손님에게 펜(pen)이랑 상품권으로 보상하다!",
+      punSub: "발음 [컴펜세이트] → 비행기 연착에 화난 승객에게 쿠폰과 선물로 넉넉히 보상해 주는 장면!",
+      svgKey: "gift"
+    },
+    {
+      word: "expedite",
+      meaning: "신속히 처리하다, 촉진하다",
+      before: "Customers can select express delivery to",
+      after: "their urgent orders.",
+      hints: "express delivery: 특급 배송 / urgent: 긴급한",
+      translation: "고객들은 긴급 주문을 신속히 처리하기 위해 특급 배송을 선택할 수 있다.",
+      distractors: ["delay", "hinder", "halt"],
+      pun: "엑스(ex)프레스 특급 배송으로 주문을 초스피드 신속 처리하다!",
+      punSub: "발음 [엑스퍼다이트] → express(급행)처럼 막힌 업무를 번개같이 신속히 처리하는 모습!",
+      svgKey: "bus"
+    },
+    {
+      word: "verify",
+      meaning: "확인하다, 검증하다",
+      before: "Please",
+      after: "your account details before completing the online transfer.",
+      hints: "account details: 계좌 정보 / online transfer: 온라인 이체",
+      translation: "온라인 이체를 완료하기 전에 계좌 정보를 확인해 주시기 바랍니다.",
+      distractors: ["falsify", "ignore", "alter"],
+      pun: "베리(very) 꼼꼼하게 진짜인지 검증하고 확인하다!",
+      punSub: "발음 [베리파이] → 돋보기와 안경을 쓰고 계좌 번호가 맞는지 아주(very) 철저히 검증!",
+      svgKey: "glasses"
+    }
+  ];
+
+  // 내장 영한 미니 사전
+  const LOCAL_ENG_KOR_DICT = {
+    "attach": { pos: "동사", phonetic: "/əˈtætʃ/", kor: "첨부하다, 붙이다, 부착하다", def: "To fasten, join, or connect one thing to another." },
+    "detach": { pos: "동사", phonetic: "/dɪˈtætʃ/", kor: "분리하다, 떼어내다", def: "To separate or remove something from something else." },
+    "updated": { pos: "형용사", phonetic: "/ˌʌpˈdeɪtɪd/", kor: "최신의, 갱신된", def: "Made more modern or up to date." },
+    "resume": { pos: "명사/동사", phonetic: "/ˈrezəmeɪ/", kor: "이력서 / (동) 재개하다", def: "A written summary of a person's education and work experience." },
+    "application": { pos: "명사", phonetic: "/ˌæplɪˈkeɪʃn/", kor: "지원서, 신청서, 적용", def: "A formal written request for a job or admission." },
+    "review": { pos: "동사/명사", phonetic: "/rɪˈvjuː/", kor: "검토하다, 심사하다 / 검토", def: "To examine or assess something formally." },
+    "submit": { pos: "동사", phonetic: "/səbˈmɪt/", kor: "제출하다, 복종하다", def: "To present a document or proposal for consideration." },
+    "deadline": { pos: "명사", phonetic: "/ˈdedlaɪn/", kor: "마감일, 최종 기한", def: "The latest time or date by which something should be completed." },
+    "comply": { pos: "동사", phonetic: "/kəmˈplaɪ/", kor: "(규칙·법규를) 준수하다, 따르다", def: "To act in accordance with a wish, command, or regulation." },
+    "regulation": { pos: "명사", phonetic: "/ˌreɡjuˈleɪʃn/", kor: "규정, 규칙, 단속", def: "A rule or directive made and maintained by an authority." },
+    "regulations": { pos: "명사(복수)", phonetic: "/ˌreɡjuˈleɪʃnz/", kor: "규정, 규칙들", def: "Official rules governing how something is done." },
+    "postpone": { pos: "동사", phonetic: "/poʊˈspoʊn/", kor: "연기하다, 미루다", def: "To cause or arrange for something to take place at a later time." },
+    "launch": { pos: "명사/동사", phonetic: "/lɔːntʃ/", kor: "출시, 개시 / 출시하다", def: "To introduce a new product or service to the public." },
+    "reimbursement": { pos: "명사", phonetic: "/ˌriːɪmˈbɜːrsmənt/", kor: "환급, 비용 변제, 상환", def: "The action of repaying a person who has spent money." },
+    "expense": { pos: "명사", phonetic: "/ɪkˈspens/", kor: "비용, 지출, 경비", def: "The cost required for something; money spent." },
+    "ensure": { pos: "동사", phonetic: "/ɪnˈʃʊr/", kor: "보장하다, 반드시 ~하게 하다", def: "To make certain that something shall occur or be the case." },
+    "timely": { pos: "형용사", phonetic: "/ˈtaɪmli/", kor: "시기적절한, 때맞춘", def: "Done or occurring at a favorable or useful time." },
+    "expand": { pos: "동사", phonetic: "/ɪkˈspænd/", kor: "확장하다, 확대하다, 팽창하다", def: "To become or make larger or more extensive." },
+    "operations": { pos: "명사", phonetic: "/ˌɑːpəˈreɪʃnz/", kor: "사업, 운영, 작업", def: "Business activities or organizational processes." },
+    "overseas": { pos: "형용사/부사", phonetic: "/ˌoʊvərˈsiːz/", kor: "해외의, 외국의 / 해외로", def: "In or to a foreign country, especially across the sea." },
+    "crucial": { pos: "형용사", phonetic: "/ˈkruːʃl/", kor: "중대한, 결정적인, 매우 중요한", def: "Decisive or critical, especially in the success of something." },
+    "badge": { pos: "명사", phonetic: "/bædʒ/", kor: "출입증, 신분증, 배지, 명찰", def: "A small flat object worn to show rank, membership, or authorization." },
+    "confirm": { pos: "동사", phonetic: "/kənˈfɜːrm/", kor: "확인하다, 확정하다, 승인하다", def: "To establish the truth or correctness of something." },
+    "mandatory": { pos: "형용사", phonetic: "/ˈmændətɔːri/", kor: "의무적인, 필수의, 강제적인", def: "Required by law or rules; compulsory." },
+    "attendance": { pos: "명사", phonetic: "/əˈtendəns/", kor: "참석, 출석, 출근", def: "The action or state of going regularly to or being present at a place." },
+    "itinerary": { pos: "명사", phonetic: "/aɪˈtɪnəreri/", kor: "여행 일정표, 여정", def: "A planned route or journey, including times and places." },
+    "eligible": { pos: "형용사", phonetic: "/ˈelɪdʒəbl/", kor: "자격이 있는, 적격의", def: "Having the right to do or obtain something; qualified." },
+    "accommodate": { pos: "동사", phonetic: "/əˈkɑːmədeɪt/", kor: "수용하다, 숙박시키다, (요구를) 들어주다", def: "To provide lodging or sufficient space for." },
+    "invoice": { pos: "명사", phonetic: "/ˈɪnvɔɪs/", kor: "송장, 청구서", def: "A list of goods sent or services provided, with a statement of the sum due." },
+    "verify": { pos: "동사", phonetic: "/ˈverɪfaɪ/", kor: "확인하다, 검증하다, 입증하다", def: "To make sure or demonstrate that something is true or accurate." },
+    "tentative": { pos: "형용사", phonetic: "/ˈtentətɪv/", kor: "임시의, 잠정적인, 머뭇거리는", def: "Not certain or fixed; provisional." },
+    "pending": { pos: "전치사/형용사", phonetic: "/ˈpendɪŋ/", kor: "~을 기다리는 동안, 미결정의", def: "Awaiting decision or settlement." },
+    "approval": { pos: "명사", phonetic: "/əˈpruːvl/", kor: "승인, 허가, 찬성", def: "The action of officially agreeing to something." },
+    "adjacent": { pos: "형용사", phonetic: "/əˈdʒeɪsnt/", kor: "인접한, 가까운, 바로 옆의", def: "Next to or adjoining something else." },
+    "confidential": { pos: "형용사", phonetic: "/ˌkɑːnfɪˈdenʃl/", kor: "기밀의, 비밀의, 내밀한", def: "Intended to be kept secret." },
+    "prohibited": { pos: "형용사/동사", phonetic: "/prəˈhɪbɪtɪd/", kor: "금지된 / 금지하다", def: "Formally forbidden by law, rule, or authority." },
+    "implement": { pos: "동사", phonetic: "/ˈɪmplɪment/", kor: "시행하다, 실행하다, 이행하다", def: "To put a decision, plan, or agreement into effect." },
+    "merchandise": { pos: "명사", phonetic: "/ˈmɜːrtʃəndaɪs/", kor: "상품, 물품", def: "Goods to be bought and sold." },
+    "inspect": { pos: "동사", phonetic: "/ɪnˈspekt/", kor: "점검하다, 검사하다, 시찰하다", def: "To look at something closely to assess its condition." },
+    "warranty": { pos: "명사", phonetic: "/ˈwɔːrənti/", kor: "보증, 보증서", def: "A written guarantee promising to repair or replace an article if necessary." },
+    "accomplish": { pos: "동사", phonetic: "/əˈkɑːmplɪʃ/", kor: "성취하다, 완수하다, 이루다", def: "To achieve or complete successfully." },
+    "substantial": { pos: "형용사", phonetic: "/səbˈstænʃl/", kor: "상당한, 실질적인, 튼튼한", def: "Of considerable importance, size, or worth." },
+    "streamline": { pos: "동사", phonetic: "/ˈstriːmlaɪn/", kor: "간소화하다, 능률화하다", def: "To make an organization or system more efficient and effective." },
+    "collaborate": { pos: "동사", phonetic: "/kəˈlæbəreɪt/", kor: "협력하다, 공동 작업하다", def: "To work jointly on an activity or project." },
+    "relocate": { pos: "동사", phonetic: "/ˌriːˈloʊkeɪt/", kor: "이전하다, 이동하다", def: "To move to a new place and establish one's home or business there." },
+    "compensate": { pos: "동사", phonetic: "/ˈkɑːmpenseɪt/", kor: "보상하다, 배상하다", def: "To give someone something, typically money, in recognition of loss or injury." },
+    "expedite": { pos: "동사", phonetic: "/ˈekspədaɪt/", kor: "신속히 처리하다, 촉진하다", def: "To make an action or process happen sooner or be accomplished more quickly." },
+    "employees": { pos: "명사", phonetic: "/ɪmˈplɔɪiːz/", kor: "직원들, 종업원들", def: "People employed for wages or salary." },
+    "customers": { pos: "명사", phonetic: "/ˈkʌstəmərz/", kor: "고객들, 손님들", def: "People who buy goods or services from a shop or business." },
+    "visitors": { pos: "명사", phonetic: "/ˈvɪzɪtərz/", kor: "방문객들", def: "People visiting a person or place." },
+    "clients": { pos: "명사", phonetic: "/ˈklaɪənts/", kor: "고객, 의뢰인", def: "People or organizations using the services of a professional person or company." },
+    "candidates": { pos: "명사", phonetic: "/ˈkændɪdäts/", kor: "지원자들, 후보자들", def: "People who apply for a job or are nominated for election." },
+    "facility": { pos: "명사", phonetic: "/fəˈsɪləti/", kor: "시설, 설비, 기관", def: "A place, amenity, or piece of equipment provided for a particular purpose." },
+    "voucher": { pos: "명사", phonetic: "/ˈvaʊtʃər/", kor: "상품권, 할인 쿠폰, 교환권", def: "A small printed piece of paper that entitles the holder to a discount or goods." },
+    "vouchers": { pos: "명사", phonetic: "/ˈvaʊtʃərz/", kor: "상품권들, 쿠폰들", def: "Printed tickets or coupons redeemable for goods or services." },
+    "urgent": { pos: "형용사", phonetic: "/ˈɜːrdʒənt/", kor: "긴급한, 시급한", def: "Requiring immediate action or attention." },
+    "transfer": { pos: "명사/동사", phonetic: "/ˈtrænsfɜːr/", kor: "이체, 이동, 전근 / 옮기다", def: "An act of moving something or someone to another place or account." },
+    "hesitate": { pos: "동사", phonetic: "/ˈhezɪteɪt/", kor: "망설이다, 주저하다", def: "To pause before saying or doing something." },
+    "achieve": { pos: "동사", phonetic: "/əˈtʃiːv/", kor: "성취하다, 달성하다", def: "To successfully bring about or reach a desired objective." },
+    "maintain": { pos: "동사", phonetic: "/meɪnˈteɪn/", kor: "유지하다, 관리하다", def: "To cause or enable a condition or state of affairs to continue." },
+    "restrict": { pos: "동사", phonetic: "/rɪˈstrɪkt/", kor: "제한하다, 한정하다", def: "To put a limit on; keep under control." },
+    "decline": { pos: "동사/명사", phonetic: "/dɪˈklaɪn/", kor: "감소하다, 거절하다 / 하락", def: "To become smaller, fewer, or less; politely refuse." },
+    "reluctant": { pos: "형용사", phonetic: "/rɪˈlʌktənt/", kor: "꺼리는, 주저하는", def: "Unwilling and hesitant." },
+    "vacant": { pos: "형용사", phonetic: "/ˈveɪkənt/", kor: "비어 있는, 공석의", def: "Not filled or occupied; empty." },
+    "expired": { pos: "형용사", phonetic: "/ɪkˈspaɪərd/", kor: "만료된, 기한이 지난", def: "No longer valid because the period of time has come to an end." },
+    "receipt": { pos: "명사", phonetic: "/rɪˈsiːt/", kor: "영수증, 수령", def: "A written acknowledgment that a specified article or sum of money has been received." },
+    "brochure": { pos: "명사", phonetic: "/broʊˈʃʊr/", kor: "안내 책자, 브로슈어", def: "A small book or magazine containing pictures and information about a product." },
+    "neglect": { pos: "동사", phonetic: "/nɪˈɡlekt/", kor: "소홀히 하다, 방치하다", def: "To fail to care for properly." },
+    "interrupt": { pos: "동사", phonetic: "/ˌɪntəˈrʌpt/", kor: "방해하다, 중단시키다", def: "To stop the continuous progress of an activity or process." },
+    "optional": { pos: "형용사", phonetic: "/ˈɑːpʃənl/", kor: "선택적인, 임의의", def: "Available to be chosen but not obligatory." },
+    "temporary": { pos: "형용사", phonetic: "/ˈtempəreri/", kor: "일시적인, 임시의", def: "Lasting for only a limited period of time; not permanent." },
+    "fragile": { pos: "형용사", phonetic: "/ˈfrædʒl/", kor: "깨지기 쉬운, 취약한", def: "Easily broken or damaged." },
+    "inventory": { pos: "명사", phonetic: "/ˈɪnvəntɔːri/", kor: "재고, 재고 목록", def: "A complete list of items such as property, goods in stock." },
+    "colleague": { pos: "명사", phonetic: "/ˈkɑːliːɡ/", kor: "동료", def: "A person with whom one works in a profession or business." },
+    "prohibit": { pos: "동사", phonetic: "/prəˈhɪbɪt/", kor: "금지하다", def: "To formally forbid something by law, rule, or other authority." },
+    "permanent": { pos: "형용사", phonetic: "/ˈpɜːrmənənt/", kor: "영구적인, 상설의", def: "Lasting or intended to last or remain unchanged indefinitely." },
+    "annual": { pos: "형용사", phonetic: "/ˈænjuəl/", kor: "연례의, 매년의", def: "Occurring once every year." },
+    "punctual": { pos: "형용사", phonetic: "/ˈpʌŋktʃuəl/", kor: "시간을 엄수하는", def: "Happening or doing something at the agreed or proper time." },
+    "valid": { pos: "형용사", phonetic: "/ˈvælɪd/", kor: "유효한, 타당한", def: "Legally or officially acceptable." },
+    "withdraw": { pos: "동사", phonetic: "/wɪðˈdrɔː/", kor: "인출하다, 철회하다, 물러나다", def: "To remove or take away something from a particular place or position." },
+    "applicant": { pos: "명사", phonetic: "/ˈæplɪkənt/", kor: "지원자, 신청자", def: "A person who makes a formal application for something, especially a job." },
+    "headquarters": { pos: "명사", phonetic: "/ˈhedkwɔːrtərz/", kor: "본사, 본부", def: "The premises occupied by a military commander or business head office." },
+    "resign": { pos: "동사", phonetic: "/rɪˈzaɪn/", kor: "사임하다, 물러나다", def: "To voluntarily leave a job or other position." },
+    "abandon": { pos: "동사", phonetic: "/əˈbændən/", kor: "버리다, 포기하다", def: "To cease to support or look after; give up completely." },
+    "complicate": { pos: "동사", phonetic: "/ˈkɑːmplɪkeɪt/", kor: "복잡하게 하다", def: "To make something more difficult or confusing." },
+    "obstruct": { pos: "동사", phonetic: "/əbˈstrʌkt/", kor: "방해하다, 막다", def: "To block an opening, path, road, etc.; be or get in the way of." },
+    "compete": { pos: "동사", phonetic: "/kəmˈpiːt/", kor: "경쟁하다", def: "To strive to gain or win something by defeating others." },
+    "interfere": { pos: "동사", phonetic: "/ˌɪntərˈfɪr/", kor: "간섭하다, 방해하다", def: "To intervene in a situation without invitation or necessity." },
+    "demolish": { pos: "동사", phonetic: "/dɪˈmɑːlɪʃ/", kor: "철거하다, 파괴하다", def: "To pull or knock down a building." },
+    "penalize": { pos: "동사", phonetic: "/ˈpiːnəlaɪz/", kor: "처벌하다, 불이익을 주다", def: "To subject to a penalty or punishment." },
+    "hinder": { pos: "동사", phonetic: "/ˈhɪndər/", kor: "방해하다, 저해하다", def: "To create difficulties for someone or something, resulting in delay." },
+    "halt": { pos: "동사/명사", phonetic: "/hɔːlt/", kor: "중단시키다, 멈추다 / 정지", def: "To bring or come to an abrupt stop." },
+    "falsify": { pos: "동사", phonetic: "/ˈfɔːlsɪfaɪ/", kor: "위조하다, 변조하다", def: "To alter information or evidence so as to mislead." },
+    "alter": { pos: "동사", phonetic: "/ˈɔːltər/", kor: "변경하다, 바꾸다", def: "To change or cause to change in character or composition." }
+  };
+
+  // 보기 의미 찾기 헬퍼
+  const EXTRA_DICT = {
+    "expansion": "확장, 팽창",
+    "hesitate": "망설이다, 주저하다",
+    "achieve": "성취하다, 달성하다",
+    "maintain": "유지하다",
+    "regulation": "규정, 규칙",
+    "instruction": "지시, 설명서",
+    "restrict": "제한하다",
+    "cancel": "취소하다",
+    "decline": "감소하다, 거절하다",
+    "reluctant": "꺼리는, 주저하는",
+    "vacant": "비어 있는",
+    "expired": "만료된",
+    "receipt": "영수증",
+    "brochure": "안내 책자",
+    "neglect": "소홀히 하다, 방치하다",
+    "interrupt": "방해하다, 중단시키다",
+    "optional": "선택적인",
+    "temporary": "일시적인",
+    "fragile": "깨지기 쉬운",
+    "inventory": "재고, 재고 목록",
+    "colleague": "동료",
+    "crowded": "붐비는",
+    "hesitant": "주저하는",
+    "manual": "수동의, 설명서",
+    "prohibit": "금지하다",
+    "detach": "분리하다, 떼어내다",
+    "beverage": "음료",
+    "commute": "통근하다",
+    "permanent": "영구적인",
+    "annual": "연례의, 매년의",
+    "generous": "관대한, 후한",
+    "expensive": "비싼",
+    "punctual": "시간을 엄수하는",
+    "valid": "유효한",
+    "convenient": "편리한",
+    "abundant": "풍부한",
+    "spacious": "넓은",
+    "withdraw": "인출하다, 철회하다",
+    "complain": "불평하다",
+    "applicant": "지원자",
+    "headquarters": "본사",
+    "signature": "서명",
+    "attend": "참석하다",
+    "donate": "기부하다",
+    "resign": "사임하다",
+    "reception": "접수처, 환영회",
+    "abandon": "버리다, 포기하다",
+    "complicate": "복잡하게 하다",
+    "delay": "지연시키다",
+    "obstruct": "방해하다, 막다",
+    "compete": "경쟁하다",
+    "interfere": "간섭하다",
+    "separate": "분리하다",
+    "demolish": "철거하다",
+    "remain": "남다",
+    "penalize": "처벌하다",
+    "charge": "청구하다",
+    "ignore": "무시하다",
+    "hinder": "방해하다",
+    "halt": "중단시키다",
+    "falsify": "위조하다",
+    "alter": "변경하다"
+  };
+
+  function getWordMeaning(word) {
+    const found = TOEIC_VOCAB_DB.find(item => item.word === word);
+    if (found) return found.meaning;
+    return EXTRA_DICT[word] || "";
+  }
+
+  // 전역 상태 변수
+  const ROUND_SIZE = 10;
+  const STORAGE_KEY = "nyanggu_toeic_master_state_v1";
+
+  let currentView = "home"; // 'home' | 'quiz' | 'result'
+  let currentCategory = null; // 'meaning' | 'blank' | 'mix'
+  const categoryState = {
+    meaning: { shuffledQueue: [], roundNumber: 0 },
+    blank: { shuffledQueue: [], roundNumber: 0 },
+    mix: {
+      shuffledQueue: [],
+      usedMeaningWords: new Set(),
+      usedBlankWords: new Set(),
+      roundNumber: 0
+    }
+  };
+
+  let currentQuestions = []; // 각 항목: { ...vocabObj, qType: 'meaning' | 'blank', userChosen?: string, choiceOrder?: string[] }
+  let currentIndex = 0;
+  let correctCount = 0;
+  let wrongCount = 0;
+  let wrongHistory = [];
+  let isAnswered = false;
+  let isReviewMode = false;
+  let isPopstateNavigating = false;
+
+  // HTML 이스케이프 헬퍼
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /**
+   * 문장 속 모든 영단어(2글자 이상 알파벳/하이픈)를 터치 가능한 <span class="tappable-word"> 토큰으로 변환
+   */
+  function tokenizeEnglishWords(text) {
+    if (!text) return "";
+    return text.replace(/([a-zA-Z]+(?:-[a-zA-Z]+)*)/g, (match) => {
+      if (match.length < 2) return escapeHtml(match);
+      return `<span class="tappable-word" data-word="${escapeHtml(match)}">${escapeHtml(match)}</span>`;
+    });
+  }
+
+  // sessionStorage 상태 백업 및 복원
+  function saveSessionBackup() {
+    try {
+      const payload = {
+        currentView,
+        currentCategory,
+        categoryState: {
+          meaning: {
+            shuffledQueue: categoryState.meaning.shuffledQueue,
+            roundNumber: categoryState.meaning.roundNumber
+          },
+          blank: {
+            shuffledQueue: categoryState.blank.shuffledQueue,
+            roundNumber: categoryState.blank.roundNumber
+          },
+          mix: {
+            shuffledQueue: categoryState.mix.shuffledQueue,
+            usedMeaningWords: Array.from(categoryState.mix.usedMeaningWords),
+            usedBlankWords: Array.from(categoryState.mix.usedBlankWords),
+            roundNumber: categoryState.mix.roundNumber
+          }
+        },
+        currentQuestions,
+        currentIndex,
+        correctCount,
+        wrongCount,
+        wrongHistory,
+        isAnswered,
+        isReviewMode
+      };
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {
+      // 프라이빗 모드 등 스토리지 제한 환경 무시
+    }
+  }
+
+  function restoreSessionBackup() {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data || !data.currentView) return false;
+
+      currentView = data.currentView;
+      currentCategory = data.currentCategory;
+
+      if (data.categoryState) {
+        categoryState.meaning.shuffledQueue = data.categoryState.meaning?.shuffledQueue || [];
+        categoryState.meaning.roundNumber = data.categoryState.meaning?.roundNumber || 0;
+        categoryState.blank.shuffledQueue = data.categoryState.blank?.shuffledQueue || [];
+        categoryState.blank.roundNumber = data.categoryState.blank?.roundNumber || 0;
+        categoryState.mix.shuffledQueue = data.categoryState.mix?.shuffledQueue || [];
+        categoryState.mix.usedMeaningWords = new Set(data.categoryState.mix?.usedMeaningWords || []);
+        categoryState.mix.usedBlankWords = new Set(data.categoryState.mix?.usedBlankWords || []);
+        categoryState.mix.roundNumber = data.categoryState.mix?.roundNumber || 0;
+      }
+
+      currentQuestions = data.currentQuestions || [];
+      currentIndex = data.currentIndex || 0;
+      correctCount = data.correctCount || 0;
+      wrongCount = data.wrongCount || 0;
+      wrongHistory = data.wrongHistory || [];
+      isAnswered = Boolean(data.isAnswered);
+      isReviewMode = Boolean(data.isReviewMode);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // 모바일 뒤로가기 대응 SPA 히스토리 push
+  function pushAppHistory(stateObj, replace = false) {
+    if (isPopstateNavigating) return;
+    try {
+      const payload = {
+        view: stateObj.view || currentView,
+        category: stateObj.category !== undefined ? stateObj.category : currentCategory,
+        qIndex: stateObj.qIndex !== undefined ? stateObj.qIndex : currentIndex,
+        dictOpen: Boolean(stateObj.dictOpen)
+      };
+      if (replace) {
+        history.replaceState(payload, "", "");
+      } else {
+        history.pushState(payload, "", "");
+      }
+    } catch (e) {
+      // file:// 환경 등 일부 제한 시 안전 처리
+    }
+  }
+
+  // Fisher-Yates 셔플 알고리즘
+  function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // 단일 유형(1번/2번) 비복원 추출
+  function drawSingleTypeWords(catKey, count) {
+    const state = categoryState[catKey];
+    const picked = [];
+    const usedWordsInRound = new Set();
+
+    while (picked.length < count) {
+      if (state.shuffledQueue.length === 0) {
+        state.shuffledQueue = shuffleArray(TOEIC_VOCAB_DB);
+      }
+      const candidate = state.shuffledQueue.shift();
+      if (!usedWordsInRound.has(candidate.word)) {
+        usedWordsInRound.add(candidate.word);
+        picked.push({
+          ...candidate,
+          qType: catKey,
+          choiceOrder: shuffleArray([candidate.word, ...candidate.distractors]),
+          userChosen: null
+        });
+      }
+      if (usedWordsInRound.size >= TOEIC_VOCAB_DB.length) break;
+    }
+    return picked;
+  }
+
+  /**
+   * [카테고리 3번 전용]
+   * 1번(meaning)과 2번(blank)을 섞어서 출제하되,
+   * 1번 정답으로 나온 단어가 2번 정답으로 나오지 않도록(반대도 마찬가지) 완전히 분리한 뒤 랜덤 셔플합니다.
+   */
+  function drawMixedDisjointQuestions(count) {
+    const state = categoryState.mix;
+    const halfCount = Math.floor(count / 2);
+    const extraCount = count - halfCount * 2;
+
+    const meaningPool = shuffleArray(
+      TOEIC_VOCAB_DB.filter(item => !state.usedMeaningWords.has(item.word))
+    );
+    const meaningCandidates = [];
+    for (const item of meaningPool) {
+      if (meaningCandidates.length >= halfCount + extraCount) break;
+      state.usedMeaningWords.add(item.word);
+      meaningCandidates.push({
+        ...item,
+        qType: "meaning",
+        choiceOrder: shuffleArray([item.word, ...item.distractors]),
+        userChosen: null
+      });
+    }
+    if (meaningCandidates.length < halfCount + extraCount) {
+      state.usedMeaningWords.clear();
+      const refilled = shuffleArray(TOEIC_VOCAB_DB);
+      for (const item of refilled) {
+        if (meaningCandidates.length >= halfCount + extraCount) break;
+        if (!state.usedMeaningWords.has(item.word)) {
+          state.usedMeaningWords.add(item.word);
+          meaningCandidates.push({
+            ...item,
+            qType: "meaning",
+            choiceOrder: shuffleArray([item.word, ...item.distractors]),
+            userChosen: null
+          });
+        }
+      }
+    }
+
+    const usedInThisRound = new Set(meaningCandidates.map(c => c.word));
+
+    const blankPool = shuffleArray(
+      TOEIC_VOCAB_DB.filter(
+        item => !usedInThisRound.has(item.word) && !state.usedBlankWords.has(item.word)
+      )
+    );
+    const blankCandidates = [];
+    for (const item of blankPool) {
+      if (blankCandidates.length >= halfCount) break;
+      state.usedBlankWords.add(item.word);
+      usedInThisRound.add(item.word);
+      blankCandidates.push({
+        ...item,
+        qType: "blank",
+        choiceOrder: shuffleArray([item.word, ...item.distractors]),
+        userChosen: null
+      });
+    }
+    if (blankCandidates.length < halfCount) {
+      state.usedBlankWords.clear();
+      const refilledBlank = shuffleArray(
+        TOEIC_VOCAB_DB.filter(item => !usedInThisRound.has(item.word))
+      );
+      for (const item of refilledBlank) {
+        if (blankCandidates.length >= halfCount) break;
+        state.usedBlankWords.add(item.word);
+        usedInThisRound.add(item.word);
+        blankCandidates.push({
+          ...item,
+          qType: "blank",
+          choiceOrder: shuffleArray([item.word, ...item.distractors]),
+          userChosen: null
+        });
+      }
+    }
+
+    return shuffleArray([...meaningCandidates, ...blankCandidates]);
+  }
+
+  // 홈(카테고리 선택 화면)으로 이동
+  function goHomeScreen(skipHistoryPush = false) {
+    currentView = "home";
+    currentCategory = null;
+    document.getElementById("homeScreen").style.display = "block";
+    document.getElementById("quizScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "none";
+    document.getElementById("homeNavBtn").style.display = "none";
+    saveSessionBackup();
+
+    if (!skipHistoryPush) {
+      pushAppHistory({ view: "home", category: null, qIndex: 0, dictOpen: false });
+    }
+  }
+
+  // 카테고리 진입
+  function enterCategory(catKey) {
+    currentCategory = catKey;
+    document.getElementById("homeScreen").style.display = "none";
+    document.getElementById("homeNavBtn").style.display = "inline-flex";
+    startRound();
+  }
+
+  function getCategoryLabel(catKey) {
+    if (catKey === "meaning") return "카테고리 1 · 밑줄 친 뜻 맞히기";
+    if (catKey === "blank") return "카테고리 2 · 빈칸 단어 맞히기";
+    return "카테고리 3 · 1+2 혼합 랜덤";
+  }
+
+  function startRound(customQuestions = null) {
+    const state = categoryState[currentCategory];
+    const catLabel = getCategoryLabel(currentCategory);
+
+    if (customQuestions) {
+      isReviewMode = true;
+      currentQuestions = shuffleArray(customQuestions).map(item => ({
+        ...item,
+        choiceOrder: shuffleArray([item.word, ...item.distractors]),
+        userChosen: null
+      }));
+      document.getElementById("roundTitle").textContent = `${catLabel} - 오답 복습 (${currentQuestions.length}문제)`;
+    } else {
+      isReviewMode = false;
+      state.roundNumber++;
+      if (currentCategory === "mix") {
+        currentQuestions = drawMixedDisjointQuestions(ROUND_SIZE);
+      } else {
+        currentQuestions = drawSingleTypeWords(currentCategory, ROUND_SIZE);
+      }
+      document.getElementById("roundTitle").textContent = `${catLabel} (Round ${state.roundNumber})`;
+    }
+
+    currentView = "quiz";
+    currentIndex = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    wrongHistory = [];
+    isAnswered = false;
+
+    document.getElementById("homeScreen").style.display = "none";
+    document.getElementById("homeNavBtn").style.display = "inline-flex";
+    document.getElementById("quizScreen").style.display = "block";
+    document.getElementById("resultScreen").style.display = "none";
+    document.getElementById("totalDbCount").textContent = TOEIC_VOCAB_DB.length;
+
+    updateLiveScore();
+    renderQuestion();
+    saveSessionBackup();
+    pushAppHistory({ view: "quiz", category: currentCategory, qIndex: 0, dictOpen: false });
+  }
+
+  function updateLiveScore() {
+    document.getElementById("liveCorrect").textContent = correctCount;
+    document.getElementById("liveWrong").textContent = wrongCount;
+  }
+
+  // 이미 푼 문제의 UI 상태 복원 헬퍼 (뒤로가기 복귀 시 사용)
+  function applyAnsweredVisualState(q, activeType, chosenWord) {
+    const isCorrect = chosenWord === q.word;
+    const allButtons = document.querySelectorAll(".option-btn");
+
+    if (activeType === "meaning") {
+      const targetEl = document.getElementById("underlineTarget");
+      if (targetEl) {
+        targetEl.classList.add(isCorrect ? "answered-correct" : "answered-wrong");
+      }
+    } else {
+      const blankSlot = document.getElementById("blankSlot");
+      if (blankSlot) {
+        blankSlot.textContent = q.word;
+        blankSlot.classList.add(isCorrect ? "answered-correct" : "answered-wrong");
+      }
+    }
+
+    allButtons.forEach(btn => {
+      btn.disabled = true;
+      const w = btn.dataset.word;
+      if (w === q.word) {
+        btn.classList.add("correct");
+      } else if (w === chosenWord && !isCorrect) {
+        btn.classList.add("wrong");
+      }
+      const subEl = btn.querySelector(".option-meaning");
+      if (activeType === "meaning") {
+        subEl.textContent = w;
+        subEl.style.display = "block";
+      } else {
+        const meaning = getWordMeaning(w);
+        if (meaning) {
+          subEl.textContent = meaning;
+          subEl.style.display = "block";
+        }
+      }
+    });
+
+    const expBox = document.getElementById("explanationBox");
+    const expStatus = document.getElementById("expStatus");
+    const expDetail = document.getElementById("expDetail");
+
+    expStatus.className = isCorrect ? "exp-status ok" : "exp-status no";
+    expStatus.textContent = isCorrect
+      ? `정답입니다! (${q.word}: ${q.meaning})`
+      : `오답입니다. 정답은 '${q.word} (${q.meaning})' 입니다.`;
+    expDetail.innerHTML = `해석: ${escapeHtml(q.translation)}`;
+
+    document.getElementById("mnemonicIllust").innerHTML = MNEMONIC_SVGS[q.svgKey] || MNEMONIC_SVGS.trophy;
+    document.getElementById("mnemonicPun").textContent = q.pun;
+    document.getElementById("mnemonicSub").textContent = q.punSub;
+
+    expBox.classList.add("show");
+    document.getElementById("footerGuide").textContent = "병맛 암기법과 해설을 확인한 후 다음으로 넘어가세요.";
+
+    const nextBtn = document.getElementById("nextBtn");
+    nextBtn.disabled = false;
+    nextBtn.classList.add("ready");
+  }
+
+  // 현재 문제 렌더링
+  function renderQuestion() {
+    const q = currentQuestions[currentIndex];
+    if (!q) return;
+
+    const activeType = q.qType || currentCategory;
+    const total = currentQuestions.length;
+    const alreadyAnswered = Boolean(q.userChosen);
+    isAnswered = alreadyAnswered;
+
+    const state = categoryState[currentCategory];
+    const catLabel = getCategoryLabel(currentCategory);
+    document.getElementById("roundTitle").textContent = isReviewMode
+      ? `${catLabel} - 오답 복습 (${total}문제)`
+      : `${catLabel} (Round ${state.roundNumber})`;
+
+    document.getElementById("progressText").textContent = `${currentIndex + 1} / ${total}`;
+    document.getElementById("progressFill").style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+    const typeBadge = document.getElementById("questionTypeBadge");
+    if (currentCategory === "mix") {
+      typeBadge.style.display = "inline-block";
+      if (activeType === "meaning") {
+        typeBadge.textContent = "유형 1 · 밑줄 뜻";
+        typeBadge.className = "mode-sub-badge type-meaning";
+      } else {
+        typeBadge.textContent = "유형 2 · 빈칸 단어";
+        typeBadge.className = "mode-sub-badge type-blank";
+      }
+    } else {
+      typeBadge.style.display = "none";
+    }
+
+    const sentenceArea = document.getElementById("sentenceArea");
+    const optionsGrid = document.getElementById("optionsGrid");
+    optionsGrid.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+    const choiceWords = q.choiceOrder || shuffleArray([q.word, ...q.distractors]);
+    q.choiceOrder = choiceWords;
+
+    const tokenizedBefore = tokenizeEnglishWords(q.before);
+    const tokenizedAfter = tokenizeEnglishWords(q.after);
+
+    if (activeType === "meaning") {
+      // [1번 유형] 밑줄 친 단어 포함 문장 내 모든 영단어 터치 가능
+      sentenceArea.innerHTML = `${tokenizedBefore} <span class="underline-target tappable-word" id="underlineTarget" data-word="${escapeHtml(q.word)}">${escapeHtml(q.word)}</span> ${tokenizedAfter}`;
+
+      choiceWords.forEach((choiceWord, idx) => {
+        const meaningText = getWordMeaning(choiceWord);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.dataset.word = choiceWord;
+        btn.innerHTML = `
+          <span class="option-letter">${letters[idx]}</span>
+          <span class="option-word">
+            <span>${escapeHtml(meaningText)}</span>
+            <span class="option-meaning" style="display:none;"></span>
+          </span>
+        `;
+        btn.addEventListener("click", () => handleSelectOption(btn, choiceWord));
+        optionsGrid.appendChild(btn);
+      });
+
+      document.getElementById("footerGuide").textContent = "밑줄 친 영단어의 가장 알맞은 뜻을 고르세요. (단어 터치 시 사전 검색)";
+    } else {
+      // [2번 유형] 빈칸(______)은 가려둔 채 주변 모든 영단어 터치 가능
+      sentenceArea.innerHTML = `${tokenizedBefore} <span class="blank-slot" id="blankSlot">______</span> ${tokenizedAfter}`;
+
+      choiceWords.forEach((choiceWord, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.dataset.word = choiceWord;
+        btn.innerHTML = `
+          <span class="option-letter">${letters[idx]}</span>
+          <span class="option-word">
+            <span>${escapeHtml(choiceWord)}</span>
+            <span class="option-meaning" style="display:none;"></span>
+          </span>
+        `;
+        btn.addEventListener("click", () => handleSelectOption(btn, choiceWord));
+        optionsGrid.appendChild(btn);
+      });
+
+      document.getElementById("footerGuide").textContent = "문맥상 빈칸에 가장 알맞은 영단어를 고르세요. (단어 터치 시 사전 검색)";
+    }
+
+    // 어휘 힌트 영역도 영단어 터치 가능하게 토큰화
+    document.getElementById("hintArea").innerHTML = tokenizeEnglishWords(q.hints);
+
+    const expBox = document.getElementById("explanationBox");
+    expBox.classList.remove("show");
+
+    const nextBtn = document.getElementById("nextBtn");
+    nextBtn.disabled = true;
+    nextBtn.classList.remove("ready");
+    nextBtn.textContent = currentIndex === total - 1 ? "결과 및 오답표 확인 →" : "다음 문제 →";
+
+    if (alreadyAnswered) {
+      applyAnsweredVisualState(q, activeType, q.userChosen);
+    }
+  }
+
+  // 선택지 클릭 처리
+  function handleSelectOption(selectedBtn, chosenWord) {
+    if (isAnswered) return;
+    isAnswered = true;
+
+    const q = currentQuestions[currentIndex];
+    q.userChosen = chosenWord;
+    const activeType = q.qType || currentCategory;
+    const isCorrect = chosenWord === q.word;
+
+    if (isCorrect) {
+      correctCount++;
+    } else {
+      wrongCount++;
+      wrongHistory.push({
+        ...q,
+        qType: activeType,
+        userAnswer: chosenWord
+      });
+    }
+
+    updateLiveScore();
+    applyAnsweredVisualState(q, activeType, chosenWord);
+    saveSessionBackup();
+  }
+
+  // 결과 및 오답표 화면 표시
+  function showResultScreen(skipHistoryPush = false) {
+    currentView = "result";
+    document.getElementById("homeScreen").style.display = "none";
+    document.getElementById("homeNavBtn").style.display = "inline-flex";
+    document.getElementById("quizScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "block";
+
+    const state = categoryState[currentCategory];
+    const catLabel = getCategoryLabel(currentCategory);
+    const total = currentQuestions.length;
+    const accuracy = Math.round((correctCount / total) * 100);
+
+    const remainingCount = currentCategory === "mix"
+      ? TOEIC_VOCAB_DB.length - Math.max(state.usedMeaningWords.size, state.usedBlankWords.size)
+      : state.shuffledQueue.length;
+
+    document.getElementById("resultRoundTitle").textContent = isReviewMode
+      ? `${catLabel} · 오답 복습 리포트`
+      : `${catLabel} · Round ${state.roundNumber} 결과`;
+    document.getElementById("finalScoreBig").textContent = `${correctCount} / ${total} 정답`;
+    document.getElementById("finalAccuracyText").textContent = `정답률 ${accuracy}%`;
+    document.getElementById("finalCorrect").textContent = correctCount;
+    document.getElementById("finalWrong").textContent = wrongCount;
+    document.getElementById("poolStatusBadge").textContent = `미출제 잔여 단어: ${Math.max(0, remainingCount)}개`;
+
+    const wrongSection = document.getElementById("wrongSection");
+    const wrongList = document.getElementById("wrongList");
+    const retryBtn = document.getElementById("retryWrongBtn");
+
+    wrongList.innerHTML = "";
+
+    if (wrongHistory.length === 0) {
+      wrongSection.style.display = "none";
+      retryBtn.style.display = "none";
+    } else {
+      wrongSection.style.display = "block";
+      retryBtn.style.display = "inline-block";
+
+      wrongHistory.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "wrong-item";
+        const typeTag = item.qType === "meaning" ? "[밑줄 뜻]" : "[빈칸 단어]";
+        const myChoiceDisplay = item.qType === "meaning"
+          ? `${getWordMeaning(item.userAnswer)} (${item.userAnswer})`
+          : `${item.userAnswer} (${getWordMeaning(item.userAnswer)})`;
+
+        div.innerHTML = `
+          <div class="wrong-item-word">#${idx + 1}. ${typeTag} <span class="tappable-word" data-word="${escapeHtml(item.word)}">${escapeHtml(item.word)}</span> — ${escapeHtml(item.meaning)}</div>
+          <div class="wrong-item-sent">${tokenizeEnglishWords(item.before)} <strong>[<span class="tappable-word" data-word="${escapeHtml(item.word)}">${escapeHtml(item.word)}</span>]</strong> ${tokenizeEnglishWords(item.after)}</div>
+          <div class="wrong-item-trans">${escapeHtml(item.translation)}</div>
+          <div class="wrong-item-meta">내가 고른 답: <s>${escapeHtml(myChoiceDisplay)}</s> · 힌트: ${tokenizeEnglishWords(item.hints)}</div>
+        `;
+        wrongList.appendChild(div);
+      });
+    }
+
+    saveSessionBackup();
+    if (!skipHistoryPush) {
+      pushAppHistory({ view: "result", category: currentCategory, qIndex: currentIndex, dictOpen: false });
+    }
+  }
+
+  /* =========================================================
+   * 원터치 영단어 인식 및 영어사전 사이드바 로직
+   * ========================================================= */
+  const dictSidebar = document.getElementById("dictSidebar");
+  const dictBackdrop = document.getElementById("dictBackdrop");
+  const dictToggleBtn = document.getElementById("dictToggleBtn");
+  const dictCloseBtn = document.getElementById("dictCloseBtn");
+  const dictSearchInput = document.getElementById("dictSearchInput");
+  const dictSearchSubmit = document.getElementById("dictSearchSubmit");
+  const dictBody = document.getElementById("dictBody");
+
+  let searchHistory = [];
+
+  function isDictOpen() {
+    return dictSidebar.classList.contains("open");
+  }
+
+  function openDictSidebar(skipHistoryPush = false) {
+    const wasOpen = isDictOpen();
+    dictSidebar.classList.add("open");
+    dictBackdrop.classList.add("open");
+    if (!wasOpen && !skipHistoryPush) {
+      pushAppHistory({ view: currentView, category: currentCategory, qIndex: currentIndex, dictOpen: true });
+    }
+  }
+
+  function closeDictSidebar(fromPopstate = false) {
+    if (!isDictOpen()) return;
+    dictSidebar.classList.remove("open");
+    dictBackdrop.classList.remove("open");
+    // 사용자가 직접 닫기 버튼/배드롭을 누른 경우 히스토리 스택도 동기화
+    if (!fromPopstate && history.state && history.state.dictOpen) {
+      isPopstateNavigating = true;
+      history.back();
+      setTimeout(() => { isPopstateNavigating = false; }, 60);
+    }
+  }
+
+  function openDictionaryAndSearch(word) {
+    const cleanWord = String(word || "").replace(/[^a-zA-Z-]/g, "");
+    if (!cleanWord) return;
+    openDictSidebar(false);
+    dictSearchInput.value = cleanWord;
+    searchWordInSidebar(cleanWord);
+  }
+
+  // 문서 내 어디든 .tappable-word 요소를 터치/클릭하면 해당 영단어 한 단어를 즉시 인식해 사전 오픈
+  document.addEventListener("click", (e) => {
+    const wordEl = e.target.closest(".tappable-word");
+    if (wordEl) {
+      e.preventDefault();
+      e.stopPropagation();
+      const tappedWord = wordEl.dataset.word || wordEl.textContent.trim();
+      wordEl.classList.add("word-tapped");
+      setTimeout(() => wordEl.classList.remove("word-tapped"), 300);
+      openDictionaryAndSearch(tappedWord);
+    }
+  });
+
+  async function searchWordInSidebar(rawWord) {
+    const cleanWord = rawWord.replace(/[^a-zA-Z-]/g, "").toLowerCase();
+    if (!cleanWord) return;
+
+    searchHistory = [cleanWord, ...searchHistory.filter(w => w !== cleanWord)].slice(0, 8);
+
+    const naverUrl = `https://en.dict.naver.com/#/search?query=${encodeURIComponent(cleanWord)}`;
+    const localEntry = LOCAL_ENG_KOR_DICT[cleanWord];
+    const dbEntry = TOEIC_VOCAB_DB.find(item => item.word.toLowerCase() === cleanWord);
+
+    if (localEntry || dbEntry) {
+      const pos = localEntry ? localEntry.pos : "토익 핵심 어휘";
+      const phonetic = localEntry ? localEntry.phonetic : "";
+      const kor = localEntry ? localEntry.kor : dbEntry.meaning;
+      const def = localEntry ? localEntry.def : dbEntry.translation;
+
+      renderDictResult({
+        word: cleanWord,
+        phonetic,
+        pos,
+        kor,
+        def,
+        naverUrl
+      });
+      return;
+    }
+
+    dictBody.innerHTML = `
+      <div class="dict-word-card">
+        <div class="dict-target-word">${escapeHtml(cleanWord)}</div>
+        <div style="color:#5f6368; font-size:0.88rem; margin: 10px 0;">단어 정보를 불러오는 중...</div>
+      </div>
+      <a href="${naverUrl}" target="_blank" rel="noopener noreferrer" class="naver-ext-btn">
+        <span>N</span>
+        <span>네이버 영어사전에서 뜻 바로 보기 ↗</span>
+      </a>
+    `;
+
+    try {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord)}`);
+      if (!res.ok) throw new Error("Not found");
+      const data = await res.json();
+      const entry = data[0];
+      const phonetic = entry.phonetic || (entry.phonetics && entry.phonetics.find(p => p.text)?.text) || "";
+      const meaningObj = entry.meanings && entry.meanings[0];
+      const pos = meaningObj ? meaningObj.partOfSpeech : "word";
+      const engDef = meaningObj && meaningObj.definitions[0] ? meaningObj.definitions[0].definition : "";
+
+      renderDictResult({
+        word: cleanWord,
+        phonetic,
+        pos,
+        kor: "아래 네이버 영어사전 버튼으로 정확한 한글 뜻을 확인하세요!",
+        def: engDef,
+        naverUrl
+      });
+    } catch (err) {
+      renderDictResult({
+        word: cleanWord,
+        phonetic: "",
+        pos: "검색어",
+        kor: "미니 사전에 등록되지 않은 단어입니다. 아래 네이버 영어사전에서 바로 확인해 보세요!",
+        def: "",
+        naverUrl
+      });
+    }
+  }
+
+  function renderDictResult({ word, phonetic, pos, kor, def, naverUrl }) {
+    const historyHtml = searchHistory.length > 0
+      ? `
+        <div class="dict-history-wrap">
+          <div class="dict-history-title">최근 검색한 단어</div>
+          <div class="dict-history-chips">
+            ${searchHistory.map(w => `<button type="button" class="dict-chip" data-history-word="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join("")}
+          </div>
+        </div>
+      ` : "";
+
+    dictBody.innerHTML = `
+      <div class="dict-word-card">
+        <div class="dict-target-word">${escapeHtml(word)}</div>
+        ${phonetic ? `<div class="dict-phonetic">${escapeHtml(phonetic)}</div>` : `<div style="height:6px;"></div>`}
+        <span class="dict-pos-tag">${escapeHtml(pos)}</span>
+        <div class="dict-kor-meaning">${escapeHtml(kor)}</div>
+        ${def ? `<div class="dict-eng-def">${escapeHtml(def)}</div>` : ""}
+      </div>
+      <a href="${naverUrl}" target="_blank" rel="noopener noreferrer" class="naver-ext-btn">
+        <span>네이버 영어사전에서 자세히 보기 ↗</span>
+      </a>
+      ${historyHtml}
+    `;
+  }
+
+  // 최근 검색어 칩 클릭 위임
+  dictBody.addEventListener("click", (e) => {
+    const chip = e.target.closest(".dict-chip");
+    if (chip && chip.dataset.historyWord) {
+      openDictionaryAndSearch(chip.dataset.historyWord);
+    }
+  });
+
+  /* =========================================================
+   * 모바일 뒤로가기 (popstate) SPA 네비게이션 처리 (초기화 방지)
+   * ========================================================= */
+  window.addEventListener("popstate", (event) => {
+    isPopstateNavigating = true;
+
+    // 1순위: 사전 사이드바가 열려있으면 사이드바만 닫기
+    if (isDictOpen()) {
+      closeDictSidebar(true);
+      isPopstateNavigating = false;
+      return;
+    }
+
+    const st = event.state;
+
+    // 히스토리 상태가 없거나 홈 화면으로 돌아가는 경우
+    if (!st || st.view === "home" || !currentCategory) {
+      goHomeScreen(true);
+      isPopstateNavigating = false;
+      return;
+    }
+
+    // 퀴즈 진행 화면으로 복귀 (풀던 점수/오답/비복원 큐 그대로 유지!)
+    if (st.view === "quiz" && currentQuestions.length > 0) {
+      currentView = "quiz";
+      currentCategory = st.category || currentCategory;
+      const targetIdx = typeof st.qIndex === "number" ? st.qIndex : Math.max(0, currentIndex - 1);
+      currentIndex = Math.min(Math.max(0, targetIdx), currentQuestions.length - 1);
+
+      document.getElementById("homeScreen").style.display = "none";
+      document.getElementById("homeNavBtn").style.display = "inline-flex";
+      document.getElementById("quizScreen").style.display = "block";
+      document.getElementById("resultScreen").style.display = "none";
+
+      updateLiveScore();
+      renderQuestion();
+      saveSessionBackup();
+      isPopstateNavigating = false;
+      return;
+    }
+
+    // 결과 화면으로 복귀
+    if (st.view === "result" && currentQuestions.length > 0) {
+      showResultScreen(true);
+      isPopstateNavigating = false;
+      return;
+    }
+
+    goHomeScreen(true);
+    isPopstateNavigating = false;
+  });
+
+  /* =========================================================
+   * 모든 버튼 이벤트 바인딩 및 안전 초기화
+   * ========================================================= */
+  function initApp() {
+    document.getElementById("totalDbCount").textContent = TOEIC_VOCAB_DB.length;
+
+    // 카테고리 선택 카드
+    document.getElementById("selectCat1Btn").addEventListener("click", () => enterCategory("meaning"));
+    document.getElementById("selectCat2Btn").addEventListener("click", () => enterCategory("blank"));
+    document.getElementById("selectCat3Btn").addEventListener("click", () => enterCategory("mix"));
+
+    // 상단 카테고리 선택 버튼 & 결과창 카테고리 목록 버튼
+    document.getElementById("homeNavBtn").addEventListener("click", () => goHomeScreen(false));
+    document.getElementById("backHomeFromResultBtn").addEventListener("click", () => goHomeScreen(false));
+
+    // 다음 문제 또는 결과창 이동
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (!isAnswered) return;
+      if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        saveSessionBackup();
+        pushAppHistory({ view: "quiz", category: currentCategory, qIndex: currentIndex, dictOpen: false });
+      } else {
+        showResultScreen(false);
+      }
+    });
+
+    // 오답표만 다시 풀어보기 버튼
+    document.getElementById("retryWrongBtn").addEventListener("click", () => {
+      if (wrongHistory.length > 0) {
+        startRound(wrongHistory);
+      }
+    });
+
+    // 다시 로테이션 돌리는 문제 버튼
+    document.getElementById("nextRoundBtn").addEventListener("click", () => {
+      startRound();
+    });
+
+    // 사전 토글 및 닫기 버튼
+    dictToggleBtn.addEventListener("click", () => {
+      if (isDictOpen()) {
+        closeDictSidebar(false);
+      } else {
+        openDictSidebar(false);
+        dictSearchInput.focus();
+      }
+    });
+
+    dictCloseBtn.addEventListener("click", () => closeDictSidebar(false));
+    dictBackdrop.addEventListener("click", () => closeDictSidebar(false));
+
+    dictSearchSubmit.addEventListener("click", () => {
+      const val = dictSearchInput.value.trim();
+      if (val) searchWordInSidebar(val);
+    });
+
+    dictSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const val = dictSearchInput.value.trim();
+        if (val) searchWordInSidebar(val);
+      }
+    });
+
+    // 이전 세션 백업이 있으면 복원하여 새로고침 시에도 데이터 유실 방지
+    const restored = restoreSessionBackup();
+    if (restored && currentCategory && currentView === "quiz" && currentQuestions.length > 0) {
+      document.getElementById("homeScreen").style.display = "none";
+      document.getElementById("homeNavBtn").style.display = "inline-flex";
+      document.getElementById("quizScreen").style.display = "block";
+      document.getElementById("resultScreen").style.display = "none";
+      updateLiveScore();
+      renderQuestion();
+      pushAppHistory({ view: "quiz", category: currentCategory, qIndex: currentIndex, dictOpen: false }, true);
+    } else if (restored && currentCategory && currentView === "result" && currentQuestions.length > 0) {
+      showResultScreen(true);
+      pushAppHistory({ view: "result", category: currentCategory, qIndex: currentIndex, dictOpen: false }, true);
+    } else {
+      goHomeScreen(true);
+      pushAppHistory({ view: "home", category: null, qIndex: 0, dictOpen: false }, true);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+</script>
+</body>
+</html>
